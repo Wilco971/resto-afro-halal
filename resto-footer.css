@@ -1,0 +1,34 @@
+/* Skyvant-inspired signature footer: distinct restaurant colours and typography. */
+.ra-container{width:min(89.6%,1320px);margin-inline:auto}
+.ra-delivery{isolation:isolate;scroll-margin-top:100px;padding:clamp(54px,7vw,100px) 0;color:#f6e8ca;background:radial-gradient(ellipse at 83% 18%,#55432148,transparent 58%),#15241a;border-top:1px solid #d2ab6f38;border-bottom:1px solid #d2ab6f38}
+.ra-delivery-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:clamp(28px,6vw,92px);align-items:center}
+.ra-kicker{color:#d2ab6f;font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.23em;text-transform:uppercase;margin:0 0 17px}
+.ra-delivery h2,.ra-footer h2{color:#f6e8ca;font-family:Georgia,'Times New Roman',serif;font-weight:400;line-height:1.06;font-size:clamp(36px,4.2vw,65px);letter-spacing:-.04em;margin:0 0 17px}
+.ra-delivery p:not(.ra-kicker){font:400 16px/1.65 system-ui,sans-serif;color:#e3ddcf;margin-bottom:12px;max-width:52ch}
+.ra-delivery p.ra-note{font-size:12px;color:#c9b991;margin:17px 0 22px}
+.ra-service-list{display:grid;gap:10px}
+.ra-service-list article{border:1px solid #d2ab6f42;background:#1a2a20b8;border-radius:12px;display:grid;grid-template-columns:56px 1fr;gap:14px;padding:20px;align-items:center}
+.ra-service-ico{font:500 26px/1 Georgia,serif;color:#d2ab6f;border-right:1px solid #d2ab6f55;height:43px;display:flex;align-items:center}
+.ra-service-list h3{font:600 17px/1.25 system-ui,sans-serif;color:#f6e8ca;margin:0 0 5px}
+.ra-service-list article p{margin:0!important;font-size:14px!important}
+.ra-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:14px;min-height:48px;padding:13px 20px;border:1px solid #d2ab6f;border-radius:6px;background:#d2ab6f;color:#17231b!important;font:650 14px/1.4 system-ui,sans-serif;text-decoration:none!important;transition:background .22s}
+.ra-btn:hover{background:#f0d7a1}.ra-btn.ra-outline{background:transparent;color:#eedfc1!important}.ra-btn.ra-outline:hover{background:#d2ab6f26}
+footer.ra-footer{position:relative;isolation:isolate;overflow:hidden;padding:clamp(55px,7vw,96px) 0 30px;background:radial-gradient(ellipse at 0% 100%,#294b36 0%,transparent 44%),radial-gradient(ellipse at 100% 10%,#55432343,transparent 48%),#101c16;color:#eee6d0;font:400 14px/1.55 system-ui,sans-serif;border-top:1px solid #d2ab6f66}
+.ra-footer::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#d2ab6f,transparent)}
+.ra-footer p{max-width:none;text-align:left;margin:0;line-height:1.6}.ra-footer small{display:block;color:#b9b29f;line-height:1.5;font-size:11px;margin-top:8px}
+.ra-footer-cta{position:relative;display:flex;align-items:center;justify-content:space-between;gap:25px;border:1px solid #d2ab6f50;background:linear-gradient(120deg,#273a2bb5,#10190fb0);border-radius:16px;padding:clamp(23px,3.8vw,48px);margin-bottom:46px}
+.ra-footer-cta h2{font-size:clamp(30px,3vw,49px);margin-bottom:8px}.ra-footer-cta p:not(.ra-kicker){color:#d9d3be}
+.ra-footer-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ra-footer-grid{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:clamp(25px,3vw,55px);padding-bottom:32px}
+.ra-footer h3{font:700 12px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.13em;color:#d2ab6f;margin:0 0 13px}.ra-footer-brand h3{margin-top:21px}
+.ra-footer-brand img{display:block;width:min(100%,215px);height:auto;margin-bottom:16px;filter:drop-shadow(0 0 4px #d2ab6f22)}
+.ra-footer-grid nav,.ra-footer-grid>div{min-width:0}.ra-footer-grid a:not(.ra-btn){display:block;font:400 14px/1.45 system-ui,sans-serif;padding:6px 0;color:#f2e7d2;text-decoration:none}.ra-footer-grid a:hover{color:#e2bf7b}.ra-footer-grid a:focus-visible,.ra-footer-bottom a:focus-visible,.ra-btn:focus-visible{outline:2px solid #f4d28d;outline-offset:3px}
+.ra-footer-grid .ra-footer-brand>a{padding:0!important}
+.ra-footer-brand p{color:#ded9cc;max-width:36ch}
+.ra-social{display:flex;gap:9px;flex-wrap:wrap}.ra-social span{width:37px;height:37px;border:1px solid #d2ab6f55;border-radius:50%;display:grid;place-items:center;color:#e4c487;background:#172b1e}.ra-social svg{width:19px;height:19px}
+.ra-footer-meta{display:grid;grid-template-columns:1.25fr 1fr;gap:24px;padding:25px 0;border-top:1px solid #d2ab6f35;border-bottom:1px solid #d2ab6f35}.ra-footer-meta p{font-size:13px}.ra-pay{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}.ra-pay li{height:31px;min-width:48px;display:inline-flex;align-items:center;justify-content:center;padding:0 8px;border:1px solid #d2ab6f50;border-radius:5px;background:#f6f1e7;color:#23303a;font:700 12px/1 system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 6px #0002}
+.ra-pay .ra-visa{font-style:italic;color:#1b3d89;font-size:16px}.ra-pay .ra-master svg{width:38px;height:24px}.ra-pay .ra-cb{background:linear-gradient(125deg,#1367ae,#00975a);color:white;font-style:italic;font-size:17px}.ra-pay .ra-amex{color:#f9fbff;background:#2878b6;font-size:7px;line-height:1.0;letter-spacing:.01em;text-align:center}.ra-pay .ra-apple svg{width:15px;height:20px;margin-right:2px}.ra-pay .ra-gpay b i{font-style:normal;font-size:18px;background:conic-gradient(#4285f4 0 30%,#34a853 30% 53%,#fbbc05 53% 74%,#ea4335 74% 100%);background-clip:text;-webkit-background-clip:text;color:transparent;margin-right:3px}
+.ra-footer-word{width:min(78%,825px);margin:38px auto 28px}.ra-footer-word img{width:100%;height:auto;display:block;filter:drop-shadow(0 0 9px #bd853645)}
+.ra-footer-bottom{border-top:1px solid #d2ab6f40;display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:18px;color:#d7cdb5;font-size:11px}.ra-footer-bottom p{text-align:center;flex:1}.ra-footer-bottom>a{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid #d2ab6f66;text-decoration:none;color:#f9e5bc}
+@media(max-width:850px){.ra-footer-grid{grid-template-columns:1fr 1fr;gap:25px 22px}.ra-footer-brand{grid-column:1/-1}.ra-footer-cta{align-items:flex-start;flex-direction:column}.ra-footer-meta{grid-template-columns:1fr}.ra-footer-word{width:min(94%,600px);margin-top:25px}.ra-delivery-grid{grid-template-columns:1fr}.ra-footer{padding-bottom:80px!important}}
+@media(max-width:420px){.ra-container{width:89%}.ra-footer-grid{gap:20px 14px}.ra-footer-actions{flex-direction:column;align-items:stretch;width:100%}.ra-btn{font-size:13px}.ra-service-list article{padding:15px;grid-template-columns:47px 1fr}.ra-footer-grid a{font-size:13px!important}.ra-footer-meta{gap:20px}.ra-footer-cta{padding:20px}.ra-footer-word{width:100%}.ra-footer-bottom{gap:10px}}

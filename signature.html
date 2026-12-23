@@ -358,7 +358,7 @@
 
     @media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
   </style>
-<link rel="stylesheet" href="signature.css?v=muse-neon-20261223">
+<link rel="stylesheet" href="signature.css?v=muse-neon-20261223"><link rel="stylesheet" href="resto-footer.css?v=signature-20261223">
 </head>
 <body>
 <!-- Icônes vectorielles. Le soleil de l’enseigne entoure la marmite du logo Resto Afro. -->
@@ -518,6 +518,7 @@
   </div>
 </section>
 <!-- 04 · Les gestes et les chiffres de la maison. -->
+<section id="livraison" class="ra-delivery" aria-labelledby="ra-delivery-title"><div class="ra-container ra-delivery-grid"><div><p class="ra-kicker"><span data-en="AT YOUR TABLE">À VOTRE TABLE</span></p><h2 id="ra-delivery-title"><span data-en="Our flavours, wherever you are.">Les saveurs, où que vous soyez.</span></h2><p><span data-en="Enjoy your favourite dishes in the restaurant, for takeaway or delivery, subject to availability.">Retrouvez votre cuisine préférée sur place, à emporter ou en livraison, selon les modalités proposées par le restaurant.</span></p><p class="ra-note"><span data-en="Delivery subject to restaurant confirmation: service area, fees, hours and delivery provider.">Livraison à confirmer auprès du restaurant : zones desservies, frais, horaires et service partenaire.</span></p><a class="ra-btn" href="#reservation" data-purpose="delivery"><span data-en="Prepare a request">Préparer une demande</span> <span aria-hidden="true">→</span></a></div><div class="ra-service-list"><article><div class="ra-service-ico">01</div><div><h3><span data-en="Dine in">Sur place</span></h3><p><span data-en="Share a meal around our table.">Un moment de partage autour de nos plats.</span></p></div></article><article><div class="ra-service-ico">02</div><div><h3><span data-en="Takeaway">À emporter</span></h3><p><span data-en="Plan your order before collecting it.">Préparez vos envies avant votre passage.</span></p></div></article><article><div class="ra-service-ico">03</div><div><h3><span data-en="Delivery">Livraison</span></h3><p><span data-en="Ask about delivery options.">Demandez les conditions de livraison.</span></p></div></article></div></div></section>
 <section id="experience" class="chapter">
   <div class="fire"><div class="parallax"><img data-img="hero" loading="lazy" alt=""></div></div>
   <div class="wrap">
@@ -566,7 +567,7 @@
     </div>
     <form id="booking" class="reveal">
       <label class="wide"><span data-en="Your request">Votre demande</span>
-        <select id="purpose"><option value="table" data-en="Book a table">Réserver une table</option><option value="order" data-en="Takeaway order">Commander à emporter</option><option value="event" data-en="Private event or catering">Privatisation ou traiteur</option></select>
+        <select id="purpose"><option value="table" data-en="Book a table">Réserver une table</option><option value="order" data-en="Takeaway order">Commander à emporter</option><option value="delivery" data-en="Delivery request">Demande de livraison</option><option value="event" data-en="Private event or catering">Privatisation ou traiteur</option></select>
       </label>
       <label class="mobile-wide"><span data-en="Preferred date">Date souhaitée</span><input type="date" id="date" required></label>
       <label><span data-en="Time">Heure</span><input type="time" id="time" required></label>
@@ -603,11 +604,29 @@
   </div>
 </section>
 </main>
-<footer><div class="wrap flex items-center justify-between">
-  <a class="brand logo-resto" href="#accueil" aria-label="Resto Afro Halal · Accueil"><img class="resto-logo" src="resto-afro-signature-alignee-horizontal-sombre.svg?v=couronne-20261223" alt="Resto Afro Halal"></a>
-  <p data-en="Exotic specialities – General groceries & African restaurant">Cuisine africaine halal · Tourcoing</p>
-  <a class="circle" href="#accueil" aria-label="Haut de page / Back to top" style="transform:rotate(-90deg)"><svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
-</div></footer>
+<footer class="ra-footer" id="footer"><div class="ra-container">
+ <div class="ra-footer-cta"><div><p class="ra-kicker"><span data-en="RESTO AFRO HALAL · TOURCOING">RESTO AFRO HALAL · TOURCOING</span></p><h2><span data-en="Shall we meet at the table?">On se retrouve à table ?</span></h2><p><span data-en="Distinctive cuisine, made for sharing.">Une cuisine de caractère, à partager.</span></p></div><div class="ra-footer-actions"><a href="#reservation" data-purpose="table" class="ra-btn"><span data-en="Book a table">Réserver une table</span> <span aria-hidden="true">→</span></a><a class="ra-btn ra-outline" href="#carte"><span data-en="Explore the menu">Découvrir la carte</span></a></div></div>
+ <div class="ra-footer-grid">
+  <div class="ra-footer-brand"><a href="#accueil" aria-label="Resto Afro Halal, accueil"><img src="resto-afro-signature-alignee-horizontal-sombre.svg?v=couronne-20261223" alt="Resto Afro Halal" width="220" height="93"></a><p><span data-en="Fire, flavours and the pleasure of sharing. Halal African cuisine in Tourcoing.">Le feu, les saveurs, le plaisir de partager. La cuisine africaine halal au cœur de Tourcoing.</span></p><h3><span data-en="Follow us">Suivez-nous</span></h3><div class="ra-social" aria-label="Réseaux sociaux à confirmer">
+ <span title="Instagram — compte à confirmer" role="img" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg></span>
+ <span title="Facebook — compte à confirmer" role="img" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8.5V6.8c0-.8.5-1 1-1h2V2.2h-2.8C11 2.2 10.3 4.4 10.3 6v2.5H8V12h2.3v9.8H14V12h2.7l.4-3.5z"/></svg></span>
+ <span title="TikTok — compte à confirmer" role="img" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 2h3c.4 2.6 1.8 4 4 4.4v3.1a8.6 8.6 0 0 1-4-1.6v7.4a6 6 0 1 1-6-6h.7v3.2a3 3 0 1 0 2.3 2.9z"/></svg></span>
+ <span title="WhatsApp — numéro à confirmer" role="img" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M4.6 18.4 3.2 22l4-1.1A9.2 9.2 0 1 0 4.6 18.4z"/><path fill="currentColor" stroke="none" d="M8.2 7.1c.3-.4.8-.4 1.2-.3l1.2 2.8c.1.3-.6.9-.9 1.2.9 1.6 2 2.7 3.8 3.5.4-.4.9-1.2 1.2-1.1l2.7 1.3c.4.2.2 1-.2 1.5-.6.8-1.6 1.1-2.4.9-3.8-.8-7.5-4.1-8-7.6-.2-.9.4-1.8 1.4-2.2z"/></svg></span></div><small><span data-en="Official accounts to be confirmed.">Comptes officiels à confirmer.</span></small></div>
+  <nav aria-label="Découvrir"><h3><span data-en="Discover">Découvrir</span></h3><a href="#carte"><span data-en="Menu">La carte</span></a><a href="#atelier"><span data-en="Signature dishes">Nos spécialités</span></a><a href="#manifeste"><span data-en="Our restaurant">Notre maison</span></a></nav>
+  <nav aria-label="Services"><h3><span data-en="Services">Services</span></h3><a href="#livraison"><span data-en="Delivery & takeaway">Livraison & à emporter</span></a><a href="#reservation"><span data-en="Reservations">Réservations</span></a><a href="#evenements"><span data-en="Groups & events">Groupes & événements</span></a></nav>
+  <div><h3><span data-en="Find us">Nous trouver</span></h3><a href="#infos"><span data-en="Practical information">Infos pratiques</span></a><p>Tourcoing, France<br><small><span data-en="Address and opening hours to be confirmed.">Adresse et horaires à confirmer.</span></small></p><a href="#infos"><span data-en="Phone to be confirmed">Téléphone à confirmer</span></a></div>
+ </div>
+ <div class="ra-footer-meta"><div><h3><span data-en="Proposed payment methods">Moyens de paiement envisagés</span></h3><ul class="ra-pay" aria-label="Moyens de paiement envisagés, à confirmer">
+ <li class="ra-visa" aria-label="Visa">VISA</li>
+ <li class="ra-master" aria-label="Mastercard"><svg viewBox="0 0 48 30" aria-hidden="true"><circle cx="18" cy="15" r="10" fill="#eb001b"/><circle cx="30" cy="15" r="10" fill="#f79e1b"/><path d="M24 7a10 10 0 0 1 0 16 10 10 0 0 1 0-16" fill="#ff5f00"/></svg></li>
+ <li class="ra-cb" aria-label="Carte bancaire">CB</li>
+ <li class="ra-amex" aria-label="American Express"><span>AMERICAN<br>EXPRESS</span></li>
+ <li class="ra-apple" aria-label="Apple Pay"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.3 4.3c.8-.9 1.4-2.1 1.3-3.3-1.2.1-2.7.8-3.5 1.7-.7.8-1.3 2-1.2 3.2 1.3.1 2.6-.6 3.4-1.6zM18.5 13.4c0-3.2 2.6-4.7 2.7-4.8-1.5-2.2-3.8-2.5-4.6-2.6-2-.2-3.8 1.2-4.8 1.2-1 0-2.6-1.2-4.2-1.1C5.4 6.1 3.3 7.4 2.2 9.4c-2.3 4 .3 9.8 2.5 13 .9 1.2 1.9 2.6 3.3 2.5 1.3-.1 1.8-.9 3.4-.9 1.6 0 2 .9 3.5.9 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.5-2.7 1.5-2.8-.1-.1-3-1.2-3-4.3z" transform="translate(2 0) scale(.84)"/></svg> Pay</li>
+ <li class="ra-gpay" aria-label="Google Pay"><b><i>G</i></b> Pay</li>
+ </ul><small><span data-en="Acceptance to be confirmed; no live online payments in this mockup.">Acceptation à confirmer par le restaurant ; aucun paiement en ligne actif dans cette maquette.</span></small></div><div><h3><span data-en="Legal information">Informations légales</span></h3><p><span data-en="Legal notice · privacy · terms of sale">Mentions légales · confidentialité · conditions de vente</span></p><small><span data-en="To be completed before official launch.">À compléter avant la mise en ligne officielle.</span></small></div></div>
+ <div class="ra-footer-word" aria-hidden="true"><img src="resto-afro-signature-alignee-horizontal-sombre.svg?v=couronne-20261223" alt="" loading="lazy"></div>
+ <div class="ra-footer-bottom"><p>© 2026 Resto Afro Halal · <span data-en="Presentation mockup designed by Skyvant">Maquette de présentation conçue par Skyvant</span></p><a href="#accueil" aria-label="Retour en haut">↑</a></div>
+ </div></footer>
 <a id="float" class="btn" href="#reservation" data-purpose="table"><svg class="ico" aria-hidden="true"><use href="#cal"/></svg><span data-en="Order / Book">Commander / Réserver</span></a>
 <dialog id="recap" class="paper" aria-labelledby="dialogTitle">
   <button id="close" class="circle" aria-label="Fermer / Close">×</button>
@@ -810,10 +829,10 @@ function onScroll(){
 addEventListener('scroll',onScroll,{passive:true});
 addEventListener('resize',onScroll);
 function setPurpose(){
-  const order=purpose.value==='order',event=purpose.value==='event';
+  const delivery=purpose.value==='delivery',order=purpose.value==='order'||delivery,event=purpose.value==='event';
   $('#guestField').hidden=$('#guests').disabled=order;
   $('#notes').required=order;
-  $('#notesLabel').textContent=order?t('Plats, quantités et accompagnements','Dishes, quantities and sides'):event?t('Événement et précisions','Event and details'):t('Précisions (facultatif)','Notes (optional)');
+  $('#notesLabel').textContent=delivery?t('Plats, quantités et adresse de livraison','Dishes, quantities and delivery address'):order?t('Plats, quantités et accompagnements','Dishes, quantities and sides'):event?t('Événement et précisions','Event and details'):t('Précisions (facultatif)','Notes (optional)');
   $('#notes').placeholder=event?occasion.querySelector('summary').textContent:'';
   $('#notes').setCustomValidity('');
   window.ScrollTrigger?.refresh();
@@ -875,7 +894,7 @@ booking.onsubmit=e=>{
   const request=[
     'Resto Afro Halal · '+purpose.selectedOptions[0].textContent,
     date+' · '+timeField.value+' (Paris)',
-    purpose.value==='order'?'':t('Personnes','Guests')+' · '+$('#guests').value,
+    ['order','delivery'].includes(purpose.value)?'':t('Personnes','Guests')+' · '+$('#guests').value,
     $('#guest').value.trim()+' · '+$('#phone').value.trim(),
     purpose.value==='event'?occasion.querySelector('summary').textContent:'',
     $('#notes').value.trim()
