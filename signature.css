@@ -59,3 +59,8 @@
 }
 @media(max-width:760px),(max-aspect-ratio:4/5){#accueil .hero-copy h1{perspective-origin:50% 50%;perspective:800px}}
 @media(prefers-reduced-motion:reduce){#accueil .hero-brandmark{animation:none!important;rotate:none;translate:none;will-change:auto;filter:none}}
+
+/* The crowned horizontal signature is also the hero lockup. */
+#accueil .hero-brandmark{width:min(540px,100%)!important;max-height:34vh!important;object-position:left center;animation-duration:9s;transform-origin:50% 50%}
+#accueil .hero-copy h1{perspective-origin:38% 50%}
+@media(max-width:760px),(max-aspect-ratio:4/5){#accueil .hero-brandmark{width:min(460px,87vw)!important;max-height:25vh!important;object-position:center;margin-inline:auto}#accueil .hero-copy h1{perspective-origin:50% 50%}}
