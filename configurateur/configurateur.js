@@ -525,8 +525,8 @@ const PROFIL=[[0,.03],[.4,.031],[.56,.033],[.615,.038],[.655,.055],[.685,.078],[
 function creerRelief(){
   const T=window.THREE,toile=un('canvas',E.plateau),fixe=un('img',E.plateau);
   if(!T||calme.matches||navigator.connection?.saveData)return null;
-  let r;const at={alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'};
-  try{const gl=toile.getContext('webgl2',at)||toile.getContext('webgl',at);if(!gl)return null;r=new T.WebGLRenderer({...at,canvas:toile,context:gl})}catch{return null}
+  let r,gl;const at={alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power',failIfMajorPerformanceCaveat:true}; // rendu logiciel refusé : l'image fixe est plus fluide
+  try{gl=toile.getContext('webgl2',at)||toile.getContext('webgl',at);if(!gl)return null;r=new T.WebGLRenderer({...at,canvas:toile,context:gl})}catch{return null}
   const scene=new T.Scene(),vue=new T.PerspectiveCamera(2*Math.atan(RENDUS.plateau[1]/2/DIST)*180/Math.PI,RENDUS.plateau[0]/RENDUS.plateau[1],1,20);
   vue.position.set(0,DIST*S46,DIST*C46);vue.lookAt(0,0,0);
   const u={email:{value:null},tour:{value:0},lum:{value:new T.Vector3(-.57,.71,-.43)},px:{value:.01},oeil:{value:vue.position}};
@@ -558,8 +558,13 @@ function creerRelief(){
       }`});
   const forme=new T.Mesh(new T.LatheGeometry(new T.CatmullRomCurve3(PROFIL.map(([x,y])=>new T.Vector3(x,y,0)),false,'catmullrom',.25).getPoints(90).map(q=>new T.Vector2(Math.max(0,q.x),q.y)),150),mat);
   scene.add(forme);
-  let pret=false,anim=0,pointe=0,vise=0,dernier=0,mort=false;
-  function dessiner(){if(!pret||mort)return;u.tour.value=tour;r.render(scene,vue)}
+  let pret=false,anim=0,pointe=0,vise=0,dernier=0,mort=false,retard=0;const enCours=[];
+  function dessiner(){ // au plus trois images en attente : un processeur graphique lent ne fige jamais la page
+    if(!pret||mort)return;
+    if(gl.fenceSync){while(enCours.length&&gl.getSyncParameter(enCours[0],gl.SYNC_STATUS)===gl.SIGNALED)gl.deleteSync(enCours.shift());if(enCours.length>2){if(++retard>150)arreter();return}retard=0}
+    u.tour.value=tour;r.render(scene,vue);
+    if(gl.fenceSync){enCours.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0));gl.flush()}
+  }
   function dimension(){const d=Math.min(devicePixelRatio||1,2),w=Math.min(1500,Math.round(RENDUS.plateau[0]*U0*d));r.setPixelRatio(1);r.setSize(w,Math.round(w*RENDUS.plateau[1]/RENDUS.plateau[0]),false);u.px.value=1.35/(w/RENDUS.plateau[0]*.23);dessiner()}
   function vivre(t){ // la lumière respire comme une flamme et suit doucement le pointeur
     anim=D.open&&!mort?requestAnimationFrame(vivre):0;if(document.hidden||t-dernier<30)return;dernier=t;
