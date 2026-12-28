@@ -250,11 +250,12 @@ async function allumer(simple=false){ // une image fixe du plat attend dessous ;
   try{await chargerMoteur()}catch{return}
   if(!D.open||cuisine)return;const vieux=un('canvas',E.plateau),toile=vieux.cloneNode();toile.className='';vieux.replaceWith(toile);
   const c=cuisine=Cuisine.ouvrir(toile,{base:BASE+'plats/',suffixe:VERSION,simple:simple||eco(),mouvement:anime()&&!eco(),logiciel:!!window.cuisineLogicielle,surPanne(){if(cuisine===c){cuisine=null;if(D.open)allumer(true)}}});
-  if(!c)return;c.surImage=()=>{if(badges.size)poserBadges()};c.persil(etat.persil);mesurer();if(modeCadre!=='composer')c.assiette(0);await dresser({instant:true});if(cuisine!==c)return;
+  D.classList.toggle('cp-plat',!c?.tournante);if(!c)return;c.surImage=()=>{if(badges.size)poserBadges()};c.persil(etat.persil);mesurer();if(modeCadre!=='composer')c.assiette(0);await dresser({instant:true});if(cuisine!==c)return;
   toile.classList.add('on');setTimeout(()=>{if(cuisine===c)un('img',E.plateau).classList.add('cp-relais')},650);poserBadges();
 }
 function dresser(o={}){return cuisine?cuisine.servir(Cuisine.composer(vue(platActif()),cotes()),{instant:!anime(),...o}):Promise.resolve()}
 function apercuFixe(){const im=un('img',E.plateau);im.classList.remove('ok','cp-relais');im.onload=()=>im.classList.add('ok');im.src=IMG+vue(platActif())+'.webp'+VERSION;if(im.complete&&im.naturalWidth)im.classList.add('ok');return im}
+let dit=0;const nommerPersil=ms=>{E.persil.classList.add('dit');clearTimeout(dit);dit=setTimeout(()=>E.persil.classList.remove('dit'),ms)}; // sur un écran court, le bouton montre son nom puis se replie
 const badges=new Map(); // « ×2 » posé près d'un plat ou d'un accompagnement servi plusieurs fois
 function poserBadges(){const s=cam.u*plateau.k;badges.forEach((b,id)=>{const a=cuisine?.ancre(id),f=Math.SQRT1_2*.92;b.style.visibility=a&&modeCadre==='composer'?'':'hidden';if(a)b.style.transform=`translate3d(${(cam.x+plateau.x+(a.x+a.r*f)*s).toFixed(1)}px,${(cam.y+plateau.y+(a.y-a.r*f*.8)*s).toFixed(1)}px,0) translate(-50%,-50%)`})}
 function majBadges(){
@@ -475,7 +476,7 @@ function maj(message){
   if(anime()&&D.open&&somme.v&&somme.v!==total){gsap.killTweensOf(somme);gsap.to(somme,{v:total,duration:.55,ease:'power2.out',onUpdate:ecrire,onComplete:()=>{somme.v=total;ecrire()}});gsap.fromTo(tous('.cp-somme',D),{scale:1.07},{scale:1,duration:.45,ease:'power2.out'})}
   else{somme.v=total;ecrire()}
   E.note.textContent=tx('noteBase')+(incertain?' '+tx('noteSup'):'');E.note.classList.toggle('cp-inc',incertain);
-  titre();majLignes(r);majTuiles();rendreOnglets();majBadges();E.persil.hidden=!persilPossible();E.persil.setAttribute('aria-pressed',String(!etat.persil));
+  titre();majLignes(r);majTuiles();rendreOnglets();majBadges();{const cache=E.persil.hidden;E.persil.hidden=!persilPossible();if(cache&&!E.persil.hidden)nommerPersil(4600)}E.persil.setAttribute('aria-pressed',String(!etat.persil));
   un('.cp-voir',D).setAttribute('aria-label',tx('repas')+', '+n+'. '+tx('total')+' '+euro(total));
   un('.cp-vide',D).hidden=etat.lignes.size>0;
   if(message)dire(message);
@@ -567,7 +568,7 @@ async function entree(cadre,im){
    .fromTo(E.fiche,{autoAlpha:0,y:70},{autoAlpha:1,y:0,duration:.75,ease:'expo.out',clearProps:'transform'},m+.62).fromTo(E.rail.children,{y:26,opacity:0},{y:0,opacity:1,duration:.55,stagger:.05,ease:'power3.out',clearProps:'transform,opacity'},m+.74)
    .fromTo(E.panneau,{autoAlpha:0,x:cote()?60:0},{autoAlpha:1,x:0,duration:.75,ease:'expo.out',clearProps:'all'},m+.62).to(E.persil,{opacity:1,duration:.4,clearProps:'opacity'},m+1.0);
   autres.forEach((x,i)=>{x.p.y=.4;t.to(x.p,{o:1,y:0,duration:.5,ease:'bounce.out'},m+1.1+i*.07)});
-  t.add(()=>{E.carte.style.display='none';E.astuce.classList.add('on');voisins();proposer('plat');setTimeout(()=>E.astuce.classList.add('vu'),5200)});
+  t.add(()=>{E.carte.style.display='none';E.astuce.classList.add('on');nommerPersil(4600);voisins();proposer('plat');setTimeout(()=>E.astuce.classList.add('vu'),5200)});
   if(ouvertures>1)t.timeScale(1.35);
 }
 function eclat(n){const s=cam.u;semer(n,i=>{const a=Math.PI*2*(i+Math.random()*.6)/n;return {x:cam.x+Math.cos(a)*s,y:cam.y+Math.sin(a)*s*.72,vx:Math.cos(a)*(26+Math.random()*34),vy:Math.sin(a)*14-12-Math.random()*16,g:26,d:.55+Math.random()*.4,r:2+Math.random()*2.4}})} // poussière d'or au bord de l'assiette
@@ -712,7 +713,7 @@ D.addEventListener('click',e=>{
     case 'retirer':{E.avis.hidden=true;const v=li.nextElementSibling||li.previousElementSibling;retirer(id,true);un('button:not(:disabled)',v)?.focus({preventScroll:true})}break;
     case 'precision':{const q=b.dataset.pour,c=q==='plat'?platActif().id:q,k=+b.dataset.k,ici=E.avis.contains(b);if(etat.precisions[c]===k&&!ici)delete etat.precisions[c];else etat.precisions[c]=k;if(q==='plat'){if(!un('canvas.on',E.plateau))apercuFixe();dresser()}maj(b.textContent);
       if(ici){b.setAttribute('aria-pressed','true');clearTimeout(minuterie);minuterie=setTimeout(()=>{E.avis.hidden=true},700);un('.cp-voir',D).focus({preventScroll:true})}else un('li[data-id="'+q+'"] .cp-pc button[data-k="'+k+'"]',D)?.focus({preventScroll:true})}break;
-    case 'persil':etat.persil=!etat.persil;cuisine?.persil(etat.persil);maj(tx('sansPersil')+' : '+(etat.persil?'✕':'✓'));break;
+    case 'persil':etat.persil=!etat.persil;nommerPersil(2600);cuisine?.persil(etat.persil);maj(tx('sansPersil')+' : '+(etat.persil?'✕':'✓'));break;
     case 'preparer':preparer();break;case 'completer':completer();break;case 'modifier':reprendre();break;
   }
 });

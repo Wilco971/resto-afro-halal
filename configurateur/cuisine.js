@@ -137,10 +137,11 @@ const COINS=[[-1,-1],[1,-1],[-1,1],[-1,1],[1,-1],[1,1]];
 function rendre2D(toile,{base,suffixe}){
   const g=toile.getContext('2d');if(!g)return null;const images=new Map();let cam=[0,0,100],D=1,L=1,H=1;
   const charger=n=>images.get(n)||images.set(n,new Promise((ok,non)=>{const i=new Image();i.onload=()=>{images.set(n,i);ok(i)};i.onerror=()=>{images.delete(n);non(Error(n))};i.src=base+n+'.webp'+suffixe})).get(n);
+  const pret=n=>{const i=images.get(n);return i&&!(i instanceof Promise)?i:null};
   const X=x=>cam[0]+x*cam[2],Y=y=>cam[1]+y*cam[2];
   function image(im,c,uv,op){if(!im||op<=0)return;const [a,b,w,h]=uv||[0,0,1,1],l=im.naturalWidth,k=im.naturalHeight;g.globalAlpha=Math.min(1,op);if(w<0){g.save();g.translate(X(c[0]+c[2]),0);g.scale(-1,1);g.drawImage(im,(a+w)*l,b*k,-w*l,h*k,0,Y(c[1]),c[2]*cam[2],c[3]*cam[2]);g.restore()}else g.drawImage(im,a*l,b*k,w*l,h*k,X(c[0]),Y(c[1]),c[2]*cam[2],c[3]*cam[2]);g.globalAlpha=1}
   function employer(n,v){
-    if(n==='assiette')image(images.get('assiette-noire'),v.c,null,v.op);
+    if(n==='assiette')image(pret('assiette-noire'),v.c,null,v.op);
     else if(n==='calque'||n==='nappe'){const part=n==='nappe'?v.T:v.av;if(part===undefined||part>=1){image(v.tex,v.c,v.uv,v.op);return}if(part<=0)return;
       g.save();g.beginPath();g.ellipse(X(v.c[0]+v.c[2]*v.src[0]),Y(v.c[1]+v.c[3]*v.src[1]),v.c[2]*cam[2]*1.05*part+1,v.c[3]*cam[2]*1.05*part+1,0,0,TAU);g.clip();image(v.tex,v.c,v.uv,v.op);g.restore()}
     else if(n==='silhouette'){if(!v.tex||v.op<=0)return;g.save();g.shadowColor='rgba(0,0,0,'+v.op+')';g.shadowBlur=.07*cam[2]*D;g.shadowOffsetX=.03*cam[2]*D;g.shadowOffsetY=.035*cam[2]*D;image(v.tex,v.c,null,1);g.restore()}
@@ -148,7 +149,7 @@ function rendre2D(toile,{base,suffixe}){
     else if(n==='filet'){if(!v.tex)return;const [x,y,l,h]=v.c,a=v.e[1]*h,b=Math.min(1,v.e[0])*h,w=l*.24*v.e[2];if(b>a){g.globalAlpha=v.op;g.drawImage(v.tex,X(x)-w*cam[2]/2,Y(y+a),w*cam[2],(b-a)*cam[2]);g.globalAlpha=1}}
     else if(n==='ombre'){const x=X(v.c[0]+v.c[2]/2),y=Y(v.c[1]+v.c[3]/2),r=v.c[2]*cam[2]/2;if(r<=0||v.t[0]<=0)return;g.save();g.translate(x,y);g.scale(1,v.c[3]/v.c[2]);const d=g.createRadialGradient(0,0,r*v.t[3],0,0,r);d.addColorStop(0,'rgba(0,0,0,'+v.t[0]+')');d.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=d;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.restore()}
   }
-  return {genre:'2d',charger,chargerCarte:()=>Promise.resolve(),rayons:()=>null,employer,figer:null,pret:n=>{const i=images.get(n);return i&&!(i instanceof Promise)?i:null},
+  return {genre:'2d',charger,chargerCarte:()=>Promise.resolve(),rayons:()=>null,employer,figer:null,pret,
     grains(l,gros,t){g.fillStyle='rgb('+t.map(v=>Math.round(v*232)).join(',')+')';g.beginPath();for(let i=0;i<l.length;i+=5){const x=X(l[i]),y=Y(l[i+1]),r=gros*cam[2]*.5;g.moveTo(x+r,y);g.ellipse(x,y,r*l[i+2]*.92,r*.9,l[i+3],0,TAU)}g.fill()},
     cadrer(x,y,u){cam=[x,y,u]},bomber(){},dimension(l,h,d){L=l;H=h;D=d;toile.width=Math.round(l*d);toile.height=Math.round(h*d)},vider(){g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,L,H);g.imageSmoothingQuality='high'},
     libre:()=>true,rendu(){},epuise:false,fermer(){images.clear();toile.width=toile.height=1}};
@@ -310,6 +311,7 @@ function ouvrir(toile,{base,suffixe='',donnees:D=Cuisine.DONNEES,simple=false,mo
   const api={mets,genre:m.genre,servir,avancer,image,moteur:m,charger:c=>chargerMets(c).catch(()=>{}),reveiller,surImage:null,
     dimension(u,d){echelle=u;const p=Math.min(d||1,2,Math.sqrt(2.6e6/(CADRE.l*CADRE.h*u*u)));m.dimension(CADRE.l*u,CADRE.h*u,p);m.cadrer(-CADRE.x*u,-CADRE.y*u,u);fige=false;demande=true;if(gl||mets.length)image()},
     persil(v){if(v===persil)return;persil=v;tPersil=mouvement?temps:-99;reveiller()},
+    tournante:gl&&mouvement, // sans carte graphique, l'assiette ne pivote pas au doigt
     tourner(n=1,duree=1.5,retard=0){if(gl&&mouvement){tours.push({t:temps+retard,d:duree,n});reveiller()}},
     saisir(){glisse.tenu=true;glisse.vise=null;glisse.v=0;reveiller()},glisser(a){glisse.a+=a;demande=true},
     lacher(v){glisse.tenu=false;glisse.v=v;const but=glisse.a+v*.34;glisse.vise=Math.round(but/TAU)*TAU;reveiller()},

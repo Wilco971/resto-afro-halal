@@ -29,6 +29,8 @@
 .cp-persil{position:absolute;z-index:195;left:14px;bottom:calc(var(--fiche,300px) + 12px);display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px 0 11px;border-radius:20px;background:#1a251dd9;border:1px solid #e8c07a52;color:#e9dfca;font-size:12.5px;font-weight:500;transition:background .25s,color .25s,border-color .25s}
 .cp .cp-persil svg.ico{width:18px;height:18px;color:#9cc47a}.cp-persil::after{content:"";position:absolute;inset:-3px}
 .cp-persil[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--encre)}.cp .cp-persil[aria-pressed=true] svg.ico{color:#3f5a2b}
+.cp-persil span{display:inline-block;max-width:92px;overflow:hidden;white-space:nowrap;transition:max-width .5s cubic-bezier(.3,.7,.2,1),opacity .3s}.cp-persil::before{content:"";position:absolute;left:10px;top:50%;width:21px;height:1.5px;margin-top:-.75px;background:currentColor;rotate:-45deg;scale:0 1;border-radius:1px;transition:scale .3s}.cp-persil[aria-pressed=true]::before{scale:1}
+@media (max-height:820px) and (orientation:portrait),(max-height:440px){.cp-persil:not(.dit){gap:0;padding-right:11px}.cp-persil:not(.dit) span{max-width:0;opacity:0}} /* écran court : le bouton se replie sur son icône pour laisser voir l'assiette */
 .cp-emballage .cp-persil,.cp-ouvert .cp-persil,.cp:has(.cp-avis:not([hidden])) .cp-persil{visibility:hidden}
 .cp:has(.cp-persil:not([hidden])) .cp-astuce{left:138px;right:14px;text-align:right;bottom:calc(var(--fiche,300px) + 14px);line-height:1.35}
 .cp-carte{position:absolute;z-index:390;overflow:hidden;border:1px solid #c5a16e90;box-shadow:0 30px 90px #000c;pointer-events:none;display:none}
@@ -60,7 +62,7 @@
 .cp-fl{width:44px;height:38px;display:grid;place-items:center;color:#e8c07ac7;border-radius:19px;transition:color .2s,background .2s}
 .cp-astuce{position:absolute;z-index:190;left:0;right:0;bottom:calc(var(--fiche,300px) + 8px);text-align:center;font-size:12px;color:#d9cfb8;opacity:0;transition:opacity .6s;pointer-events:none}
 .cp .cp-astuce{font-size:12px}.cp-astuce span::before{content:"↻ ";color:var(--or)}
-.cp-astuce.on{opacity:.92}.cp-astuce.vu,.cp-emballage .cp-astuce{opacity:0}
+.cp-astuce.on{opacity:.92}.cp-plat .cp-astuce{display:none}.cp-astuce.vu,.cp-emballage .cp-astuce{opacity:0}
 /* Fiche : onglets, carrousel, barre basse */
 .cp-fiche{position:absolute;inset:auto 0 0;z-index:200;padding:14px 0 max(14px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#1d2920f5,#121a14 62%);border-radius:30px 30px 0 0;box-shadow:0 -1px 0 #e8c07a42,0 -26px 60px #0009}
 .cp-onglets{display:flex;gap:6px;padding:7px 16px 0;margin-top:-7px;overflow-x:auto;scrollbar-width:none}.cp-onglets::-webkit-scrollbar,.cp-rail::-webkit-scrollbar{display:none}
@@ -176,6 +178,7 @@
 @media(orientation:landscape) and (min-width:560px) and (max-height:350px){.cp-coche{display:none}.cp-pret{padding:12px 16px}.cp .cp-bas .btn{font-size:13px;padding-inline:12px}}
 @media(max-width:699px) and (orientation:portrait){.cp-ouvert .cp-avis{bottom:calc(228px + env(safe-area-inset-bottom))}}
 @media(max-width:374px){.cp-panneau .btn{font-size:13px;padding-inline:10px}.cp-avis{font-size:12px;gap:9px}.cp-avis .cp-pc button{padding:7px 10px;font-size:12px}.cp-onglets{padding-inline:12px;gap:4px}.cp-onglets button{padding:0 11px;font-size:12px;height:36px}.cp{--t:84px}.cp-rail{padding-inline:12px}.cp-bas{padding-inline:12px;gap:10px}.cp-somme{font-size:24px}.cp .cp-bas .btn{padding-inline:12px;font-size:13px}.cp-lignes li{grid-template-columns:46px minmax(0,1fr) auto;gap:3px 9px}.cp-lv{width:46px;height:46px;border-radius:14px}}
+@media(min-height:621px) and (max-height:760px) and (max-width:699px){.cp{--t:80px}.cp-sur{display:none}.cp-tete{padding-top:calc(9px + env(safe-area-inset-top))}.cp-fiche{padding-top:10px;padding-bottom:max(9px,env(safe-area-inset-bottom))}.cp-rail{padding-top:10px;padding-bottom:2px}.cp-case{min-height:calc(var(--t) + 51px)}.cp .cp-tuile b{font-size:11.5px;margin-top:6px}.cp .cp-tuile small{font-size:11px;margin-top:1px}} /* téléphone avec la barre du navigateur : la place va à l'assiette */
 @media(max-height:620px) and (max-width:699px){.cp-sur{display:none}.cp-tete{padding-top:calc(8px + env(safe-area-inset-top))}.cp-fiche{padding-top:10px}.cp-rail{padding-top:10px;padding-bottom:4px}.cp{--t:80px}.cp-case{min-height:calc(var(--t) + 54px)}.cp .cp-nom h2{font-size:26px}.cp-fl{height:32px}.cp-coche{width:38px;height:38px}.cp-pret{padding:13px 16px 12px}.cp .cp-ptx{font-size:11.5px;margin-bottom:9px}.cp .cp-resume{font-size:12px;margin-bottom:5px}.cp-resume span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.cp .cp-pret h3{font-size:28px;margin-bottom:5px}.cp .cp-pret .btn{min-height:46px}.cp-pb{gap:12px}}
 /* Bouton d'entrée dans la collection Signature */
 .cp-actions{gap:12px 18px!important}
