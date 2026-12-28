@@ -13,8 +13,10 @@
 .cp-decor{position:absolute;inset:0;z-index:1;pointer-events:none}
 .cp-table,.cp-plateau,.cp-obj,.cp-ombre,.cp-b,.cp-couv,.cp-sceau{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none}
 .cp-table{opacity:0;transition:opacity .6s}.cp-table.ok{opacity:1}
-.cp-plateau img,.cp-plateau canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.cp-plateau img{opacity:0;transition:opacity .5s}.cp-plateau img.ok{opacity:1}
-.cp-plateau canvas{opacity:0;transition:opacity .6s}.cp-plateau canvas.on{opacity:1}
+/* L'assiette et son repas : une image fixe d'abord, puis le canevas animé (cuisine.js) la remplace sans rupture */
+.cp-plateau{z-index:64;width:0;height:0}.cp-plateau img,.cp-plateau canvas{position:absolute;max-width:none;object-fit:fill;pointer-events:none}.cp-plateau img{opacity:0;transition:opacity .5s}.cp-plateau img.ok{opacity:1}.cp-plateau img.cp-relais{opacity:0;transition:none}
+.cp-plateau canvas{opacity:0;transition:opacity .55s}.cp-plateau canvas.on{opacity:1}
+.cp-envol{position:absolute;z-index:410;height:auto;max-width:none;pointer-events:none;transform-origin:50% 50%;filter:drop-shadow(0 14px 14px #000a)}
 .cp-prise{position:absolute;inset:0;z-index:5;cursor:grab;touch-action:pinch-zoom}.cp-prise:active{cursor:grabbing}
 .cp-obj img{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s}.cp-obj.ok img{opacity:1}
 .cp-obj.cp-photo img{object-fit:cover;border-radius:50%;border:2px solid var(--or2)}
@@ -22,21 +24,22 @@
 .cp-ombre{z-index:12;border-radius:50%;background:radial-gradient(closest-side,rgba(15,10,3,.86),rgba(15,10,3,.78) 52%,rgba(15,10,3,.44) 74%,rgba(15,10,3,.13) 90%,rgba(15,10,3,0))}
 .cp-x{position:absolute;right:2%;top:2%;min-width:30px;height:30px;padding:0 7px;border-radius:15px;display:grid;place-items:center;background:var(--or);color:var(--encre);font:500 14px/1 Poppins,sans-serif;box-shadow:0 4px 12px #0007;opacity:0;transform:scale(.4);transition:opacity .2s}
 .cp-x.on{opacity:1;transform:none}
-/* Vapeur : trois volutes très légères, seulement si le mouvement est accepté */
-.cp-vapeur{position:absolute;left:18%;right:22%;bottom:52%;height:78%;pointer-events:none;mix-blend-mode:screen}
-.cp-vapeur i{position:absolute;bottom:0;left:var(--g);width:34%;height:100%;border-radius:50%;background:radial-gradient(closest-side,#fff3,#fff1 55%,#fff0);transform-origin:50% 100%;opacity:0;animation:cp-vapeur 6.4s var(--r) ease-in-out infinite}
-.cp-vapeur i:nth-child(1){--g:4%;--r:0s}.cp-vapeur i:nth-child(2){--g:34%;--r:-2.3s}.cp-vapeur i:nth-child(3){--g:62%;--r:-4.2s}
-@keyframes cp-vapeur{0%{opacity:0;transform:translateY(16%) scale(.5,.55) skewX(0deg)}28%{opacity:.85;transform:translateY(-6%) scale(.62,.85) skewX(-9deg)}62%{opacity:.5;transform:translateY(-30%) scale(.86,1.05) skewX(10deg)}100%{opacity:0;transform:translateY(-58%) scale(1.15,1.2) skewX(-6deg)}}
-.cp-emballage .cp-vapeur{display:none}
+/* « ×2 » près d'un aliment servi plusieurs fois */
+.cp-mult{position:absolute;left:0;top:0;z-index:72;pointer-events:none}.cp-mult b{display:grid;place-items:center;min-width:30px;height:30px;padding:0 7px;border-radius:15px;background:var(--or);color:var(--encre);font:500 14px/1 Poppins,sans-serif;box-shadow:0 4px 12px #0009}
+.cp-persil{position:absolute;z-index:195;left:14px;bottom:calc(var(--fiche,300px) + 12px);display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px 0 11px;border-radius:20px;background:#1a251dd9;border:1px solid #e8c07a52;color:#e9dfca;font-size:12.5px;font-weight:500;transition:background .25s,color .25s,border-color .25s}
+.cp .cp-persil svg.ico{width:18px;height:18px;color:#9cc47a}.cp-persil::after{content:"";position:absolute;inset:-3px}
+.cp-persil[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--encre)}.cp .cp-persil[aria-pressed=true] svg.ico{color:#3f5a2b}
+.cp-emballage .cp-persil,.cp-ouvert .cp-persil,.cp:has(.cp-avis:not([hidden])) .cp-persil{visibility:hidden}
+.cp:has(.cp-persil:not([hidden])) .cp-astuce{left:138px;right:14px;text-align:right;bottom:calc(var(--fiche,300px) + 14px);line-height:1.35}
 .cp-carte{position:absolute;z-index:390;overflow:hidden;border:1px solid #c5a16e90;box-shadow:0 30px 90px #000c;pointer-events:none;display:none}
 .cp-carte img{width:100%;height:100%;object-fit:cover}
 .cp-carte.cp-patiente::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 34%,#ffe9b83d 50%,transparent 66%) 0/240% 100%;animation:cp-attente 1.5s linear infinite}
 .cp-or{position:absolute;inset:0;width:100%;height:100%;z-index:450;pointer-events:none}
 /* Boîte kraft */
 .cp-couv{background:#8a6238 center/100% 100% no-repeat;backface-visibility:visible}
-.cp-kraft .cp-couv[data-b=dedans]{background-image:url(img/boite-dedans.webp?v=20261228)}
-.cp-kraft .cp-couv[data-b=dessus]{background-image:url(img/boite-dessus.webp?v=20261228)}
-.cp-kraft .cp-couv[data-b=pli]{background-image:url(img/boite-dedans.webp?v=20261228);background-size:100% 400%;filter:brightness(1.07);border-radius:0 0 9% 9%/0 0 30% 30%}
+.cp-kraft .cp-couv[data-b=dedans]{background-image:url(img/boite-dedans.webp?v=20261229)}
+.cp-kraft .cp-couv[data-b=dessus]{background-image:url(img/boite-dessus.webp?v=20261229)}
+.cp-kraft .cp-couv[data-b=pli]{background-image:url(img/boite-dedans.webp?v=20261229);background-size:100% 400%;filter:brightness(1.07);border-radius:0 0 9% 9%/0 0 30% 30%}
 .cp-couv::after{content:"";position:absolute;inset:0;background:#1d1003;opacity:var(--n,0)}
 .cp-couv[data-b=pli]::after{display:none}
 .cp-mot{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:italic 400 1em/1.08 var(--serif);color:#2b2a17;opacity:.62;padding:12%;text-wrap:balance}
@@ -67,8 +70,8 @@
 .cp-rail{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:14px 16px 8px;scroll-snap-type:x proximity;scroll-padding:16px;overscroll-behavior-x:contain}
 .cp-case{position:relative;flex:0 0 var(--t);min-height:calc(var(--t) + 60px);scroll-snap-align:start}
 .cp-tuile{display:block;width:100%;text-align:center;border-radius:24px}
-.cp-vig{display:grid;place-items:center;aspect-ratio:1;border-radius:24px;padding:9px;background:radial-gradient(circle at 38% 26%,#37463a,#1c271f 72%);border:1px solid #e8c07a26;overflow:hidden;transition:border-color .25s,box-shadow .25s,transform .25s}
-.cp-vig img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 7px #0009);opacity:0;transition:opacity .4s,transform .45s cubic-bezier(.2,.9,.3,1.4)}
+.cp-vig{position:relative;display:block;aspect-ratio:1;border-radius:24px;background:radial-gradient(circle at 38% 26%,#37463a,#1c271f 72%);border:1px solid #e8c07a26;overflow:hidden;transition:border-color .25s,box-shadow .25s,transform .25s}
+.cp-vig img{position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px);object-fit:contain;filter:drop-shadow(0 7px 7px #0009);opacity:0;transition:opacity .4s,transform .45s cubic-bezier(.2,.9,.3,1.4)}
 .cp-case.ok .cp-vig img{opacity:1}.cp-case.cp-absent .cp-vig img{opacity:0}
 .cp-case:not(.ok) .cp-vig{background:linear-gradient(100deg,#1c271f 30%,#2b392e 50%,#1c271f 70%) 0/220% 100%;animation:cp-attente 1.3s linear infinite}
 @keyframes cp-attente{to{background-position:-220% 0}}
@@ -194,4 +197,4 @@
  .cp-pret .btn:hover{background:#2f4334}
  .cp-actions #signature-order:hover{background:var(--gold);color:var(--ink)}
 }
-@media(prefers-reduced-motion:reduce){.cp-panneau{transition:none!important}.cp-coche circle,.cp-coche path{stroke-dashoffset:0}.cp-vapeur,.cp-pret::before,.cp-sceau::after{display:none}.cp *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.cp-panneau{transition:none!important}.cp-coche circle,.cp-coche path{stroke-dashoffset:0}.cp-pret::before,.cp-sceau::after{display:none}.cp *{animation:none!important}}
