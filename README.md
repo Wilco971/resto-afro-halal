@@ -11,8 +11,12 @@ Corrections demandées le 29 décembre 2026 pour l’Édition Signature de Resto
 
 ## Vidéos de la nouvelle version
 
-- [composer-mon-repas.mp4](https://github.com/Wilco971/resto-afro-halal/blob/revue/composer-mon-repas.mp4), 1 min 14 sur téléphone : mafé et riz (0:06), alloco (0:14), sans persil (0:18), jus (0:22), boîte kraft (0:26), thiep (0:35), saka saka (0:50), poulet braisé (1:03), pastels (1:10)
-- [atelier-3d.mp4](https://github.com/Wilco971/resto-afro-halal/blob/revue/atelier-3d.mp4), 32 secondes sur téléphone : mafé, thiep poisson (0:07), thiep poulet ou viande (0:12), saka saka (0:17), poulet braisé (0:21), pastels (0:26)
+- [Télécharger composer-mon-repas.mp4](https://github.com/Wilco971/resto-afro-halal/raw/revue/composer-mon-repas.mp4) (9 Mo), 1 min 14 sur téléphone : mafé et riz (0:06), alloco (0:14), sans persil (0:18), jus (0:22), boîte kraft (0:26), thiep (0:35), saka saka (0:50), poulet braisé (1:03), pastels (1:10)
+- [Télécharger atelier-3d.mp4](https://github.com/Wilco971/resto-afro-halal/raw/revue/atelier-3d.mp4) (7 Mo), 32 secondes sur téléphone : mafé, thiep poisson (0:07), thiep poulet ou viande (0:12), saka saka (0:17), poulet braisé (0:21), pastels (0:26)
+
+Si la vidéo ne peut pas être lue, les mêmes animations sont ici image par image, avec le temps écoulé depuis le toucher :
+
+[![Riz blanc et sauce, alloco, jus frais, boîte kraft et confirmation, image par image](animations-image-par-image.jpg)](https://github.com/Wilco971/resto-afro-halal/raw/revue/animations-image-par-image.jpg)
 
 ## Corrections
 
