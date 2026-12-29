@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 if(typeof menu==='undefined'||!window.HTMLDialogElement)return;
-const BASE=new URL('.',document.currentScript.src).href, IMG=BASE+'img/', VERSION='?v=20261229c';
+const BASE=new URL('.',document.currentScript.src).href, IMG=BASE+'img/', VERSION='?v=20261229d';
 const un=(s,r=document)=>r.querySelector(s), tous=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const borne=(v,a,b)=>Math.max(a,Math.min(b,v)), mel=(a,b,t)=>a+(b-a)*t;
 
@@ -160,7 +160,7 @@ function homographie(l,h,p){ // rectangle l×h vers quadrilatère p, en matrix3d
 }
 function zone(mode){ // espace libre pour la composition, selon l'écran et l'étape
   const r=D.getBoundingClientRect(),w=r.width,h=r.height,t=E.tete.offsetHeight||84,f=forme(),l=large();taille={w,h};
-  if(mode==='ouverte')return {x:0,y:h*.02,w,h:h*.95,dx:f==='mobile'?1.19:1.5,haut:f==='mobile'?2.30:2.66,bas:1.08};
+  if(mode==='ouverte')return {x:0,y:h*.02,w,h:f==='bureau'?Math.min(h*.95,h*.98-40):h*.95,dx:f==='mobile'?1.19:1.5,haut:f==='mobile'?2.30:2.66,bas:1.08};
   if(mode==='boite'){const p=E.pret;return l?{x:0,y:h*.03,w:w-p.offsetWidth-(f==='bureau'?32:16),h:h*.94,dx:1.36,haut:1.02,bas:1.12}:{x:0,y:f==='mobile'?26:54,w,h:h-p.offsetHeight-(f==='mobile'?44:84),dx:f==='mobile'?([...etat.lignes.keys()].some(i=>ARTICLES.get(i).groupe==='boi')?1.22:1.15):1.4,haut:.94,bas:1.12}}
   const {haut}=etendue, plein=d=>Math.max(d,etendue.dx); // la caméra recule juste assez pour cadrer verres, bouteilles et coupes
   if(f==='bureau')return {x:0,y:t,w:w-E.panneau.offsetWidth-16,h:h-t-E.fiche.offsetHeight,dx:plein(1.3),haut,bas:.90};

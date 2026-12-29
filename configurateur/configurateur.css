@@ -40,9 +40,9 @@
 .cp-or{position:absolute;inset:0;width:100%;height:100%;z-index:450;pointer-events:none}
 /* Boîte kraft */
 .cp-couv{background:#8a6238 center/100% 100% no-repeat;backface-visibility:visible}
-.cp-kraft .cp-couv[data-b=dedans]{background-image:url(img/boite-dedans.webp?v=20261229c)}
-.cp-kraft .cp-couv[data-b=dessus]{background-image:url(img/boite-dessus.webp?v=20261229c)}
-.cp-kraft .cp-couv[data-b=pli]{background-image:url(img/boite-dedans.webp?v=20261229c);background-size:100% 400%;filter:brightness(1.07);border-radius:0 0 9% 9%/0 0 30% 30%}
+.cp-kraft .cp-couv[data-b=dedans]{background-image:url(img/boite-dedans.webp?v=20261229d)}
+.cp-kraft .cp-couv[data-b=dessus]{background-image:url(img/boite-dessus.webp?v=20261229d)}
+.cp-kraft .cp-couv[data-b=pli]{background-image:url(img/boite-dedans.webp?v=20261229d);background-size:100% 400%;filter:brightness(1.07);border-radius:0 0 9% 9%/0 0 30% 30%}
 .cp-couv::after{content:"";position:absolute;inset:0;background:#1d1003;opacity:var(--n,0)}
 .cp-couv[data-b=pli]::after{display:none}
 .cp-mot{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:italic 400 1em/1.08 var(--serif);color:#2b2a17;opacity:.62;padding:12%;text-wrap:balance}
@@ -169,7 +169,7 @@
  .cp-onglets,.cp-rail{justify-content:safe center}.cp-rail{flex-wrap:nowrap;overflow-x:auto;gap:18px;padding:16px 8px 0}.cp{--t:clamp(92px,8.2vw,122px)}
  .cp-panneau{inset:16px 16px 16px auto;width:var(--col);height:auto;border-radius:32px;padding:26px 24px 20px}.cp .cp-ph h3{font-size:36px}
  .cp-pret{inset:16px 16px 16px auto;margin:auto 0;height:fit-content;width:min(480px,40vw);padding:46px 40px 24px}.cp-coche{width:62px;height:62px;margin-bottom:14px}.cp .cp-pret h3{font-size:52px}.cp .cp-montant{margin-top:20px;padding-top:20px}.cp-montant b{font-size:76px}.cp .cp-pret .btn{margin-top:22px;min-height:64px}
- .cp-suivi{right:auto;left:calc((100% - var(--col))/2);transform:translateX(-50%);max-width:none}
+ .cp-suivi{bottom:12px}
  .cp-avis{left:calc((100% - var(--col))/2);max-width:calc(100% - var(--col) - 24px)}.cp-astuce{right:calc(var(--col) + 16px)}
 }
 /* Portable peu haut : titre et prix sur une ligne, vignettes plus petites, assiette plus grande */
@@ -203,7 +203,7 @@
 @media(max-height:620px) and (max-width:699px){.cp-sur,.cp .cp-astuce{display:none}.cp-tete{padding-top:calc(6px + env(safe-area-inset-top))}.cp-fiche{padding-top:6px;padding-bottom:5px}.cp-onglets button{height:40px}.cp-onglets button::after{content:"";position:absolute;inset:-2px 0}.cp-voir{min-height:54px}.cp-rail{padding-top:8px;padding-bottom:0}.cp{--t:68px}.cp-def{top:calc(8px + var(--t)*.5 - 22px)}.cp-case{min-height:calc(var(--t) + 47px)}.cp .cp-tuile b{font-size:12px;margin-top:4px}.cp .cp-tuile small{font-size:11.5px;margin-top:2px}.cp .cp-nom h2{font-size:25px}.cp .cp-nom h2.cp-long{font-size:20px}.cp-fl{width:44px;height:44px}.cp-pr{margin-top:0}.cp-prix{font-size:20px}.cp .cp-fiche .cp-mention{padding-top:2px;font-size:10px}.cp-bas{padding-top:0}.cp .cp-bas .btn{min-height:48px}.cp-coche{display:none}.cp-pret{padding:16px 16px 4px}.cp .cp-ptx{font-size:12px;line-height:1.4;margin-top:9px}.cp .cp-resume{font-size:12.5px;margin-top:6px}.cp .cp-pret h3{font-size:30px}.cp .cp-montant{margin-top:8px;padding-top:8px}.cp-montant b{font-size:42px}.cp .cp-pret .btn{min-height:52px;margin-top:10px}}
 /* Bouton d'entrée dans la collection Signature */
 .cp-actions{gap:12px 18px!important}
-.story-pane .cp-entree{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:440px;min-height:58px;margin:2px 0 24px;font-size:16px;box-shadow:0 14px 34px #0007}.cp-entree svg.ico{width:24px;height:24px}
+.story-pane .cp-entree{display:flex;align-items:center;justify-content:center;gap:12px;padding-inline:14px;white-space:nowrap;width:100%;max-width:440px;min-height:58px;margin:2px 0 24px;font-size:16px;box-shadow:0 14px 34px #0007}.cp-entree svg.ico{width:24px;height:24px}
 .cp-actions #signature-order{min-height:46px;padding:10px 18px;font-size:13.5px;background:transparent;color:var(--gold);border-color:#e8c07a66}
 /* Rappel dans le formulaire existant */
 #booking .cp-joint{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;max-width:none;margin:-8px 0 0;padding:12px 16px;border:1px solid #e8c07a5e;border-radius:14px;background:#1f2416;font-size:13px;color:#f0e2c2}

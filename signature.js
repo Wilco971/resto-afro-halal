@@ -28,7 +28,7 @@ q('#dish-photo-btn').onclick=()=>setMode(mode==='photo'?'film':'photo');
 if(tour)q('#dish-reset').onclick=()=>atelier?.recentrer();
 /* Atelier 3D : chaque plat en volume dans l'assiette noire au liseré doré (module atelier3d/atelier.js, illustration, pas un relevé du vrai plat).
    Le module et le plat ne sont chargés qu'à l'ouverture. La photo reste affichée en attendant, et une assiette dessinée en 2D prend le relais sans carte graphique. */
-const V3D='?v=20261229c',calme=matchMedia('(prefers-reduced-motion: reduce)');
+const V3D='?v=20261229d',calme=matchMedia('(prefers-reduced-motion: reduce)');
 function montrer3d(){const cle=media[index].key,ici=()=>mode==='model'&&media[index].key===cle;photo.hidden=!!atelier?.pret;if(atelier?.pret)atelier.afficher(true);
  module3d=module3d||new Promise((ok,non)=>{const s=document.createElement('script');s.src='atelier3d/atelier.js'+V3D;s.onload=ok;s.onerror=()=>{module3d=null;s.remove();non(Error('atelier3d'))};document.head.append(s)});
  module3d.then(()=>{atelier=atelier||window.Atelier3D.ouvrir({toile:q('#dish-model'),secours:q('#dish-soft-model'),base:'atelier3d/plats/',suffixe:V3D,actif:()=>mode==='model'&&visible&&!document.hidden,calme:()=>calme.matches});if(!atelier)throw Error('3D');return atelier.montrer(cle)})
