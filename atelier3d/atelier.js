@@ -101,21 +101,24 @@ function creer2D(toile,{base='',suffixe='',visible=()=>true}={}){
 }
 /* L'atelier de la page : rotation lente, glisser au doigt ou à la souris avec élan, boutons, repli automatique */
 function ouvrir({toile,secours,base,suffixe='',actif=()=>true,calme=()=>false}){
-  let A=creer(toile,{base,suffixe,visible:()=>!toile.hidden}),el=toile,cle=null,raf=0,der=0,prise=null,v=0,cible=null,repos=0,entree=1,jeton=0;const relies=new WeakSet();
+  let A=creer(toile,{base,suffixe,visible:()=>!toile.hidden}),el=toile,cle=null,raf=0,der=0,prise=null,v=0,cible=null,hauteur=null,repos=0,entree=1,jeton=0;const relies=new WeakSet();
   const replier=()=>{el.hidden=true;A=creer2D(secours,{base,suffixe,visible:()=>!secours.hidden});el=secours;if(A)relier()};if(!A)replier();if(!A)return null;
-  function relier(){if(relies.has(el))return;relies.add(el);const e=el;e.addEventListener('pointerdown',o=>{if(o.button)return;prise={x:o.clientX,y:o.clientY,t:o.timeStamp};v=0;cible=null;e.setPointerCapture(o.pointerId);e.classList.add('tenu')});
+  function relier(){if(relies.has(el))return;relies.add(el);const e=el;e.addEventListener('pointerdown',o=>{if(o.button)return;prise={x:o.clientX,y:o.clientY,t:o.timeStamp};v=0;cible=hauteur=null;e.setPointerCapture(o.pointerId);e.classList.add('tenu')});
     e.addEventListener('pointermove',o=>{if(!prise)return;const dx=(o.clientX-prise.x)*.0085,dt=Math.max(8,o.timeStamp-prise.t)/1000;A.angle+=dx;A.pente+=(o.clientY-prise.y)*.005;v=v*.6+borne(dx/dt,-7,7)*.4;prise={x:o.clientX,y:o.clientY,t:o.timeStamp};lancer()});
     ['pointerup','pointercancel','lostpointercapture'].forEach(n=>e.addEventListener(n,o=>{if(!prise)return;if(o.timeStamp-prise.t>90||calme())v=0;prise=null;repos=1.4;e.classList.remove('tenu');lancer()}));
     if(e===toile)e.addEventListener('webglcontextlost',()=>{const c=cle,vu=!toile.hidden;try{A.arreter()}catch{}replier();if(A&&c)montrer(c).then(()=>{el.hidden=!vu;lancer()},()=>{})})}
   relier();
   function boucle(n){raf=0;if(!actif()||el.hidden)return;const dt=borne((n-(der||n-16))/1000,.001,.05);der=n;let vit=!calme();
     if(entree<1){entree=Math.min(1,entree+dt/1.05);const e=1-Math.pow(1-entree,3.2);A.angle+=(e-boucle.e)*1.25;A.recul=1.10-.10*e;boucle.e=e;vit=true}
+    if(hauteur!==null){const q=hauteur-A.pente;A.pente+=q*Math.min(1,dt*7.5);if(Math.abs(q)<.002)hauteur=null;vit=true}
     if(!prise){if(cible!==null){const q=cible-A.angle;A.angle+=q*Math.min(1,dt*7.5);if(Math.abs(q)<.002)cible=null;vit=true}else if(Math.abs(v)>.02){A.angle+=v*dt;v*=Math.exp(-dt*2.6);vit=true}else if(!calme()){repos=Math.max(0,repos-dt);A.angle+=.16*dt*(1-Math.min(1,repos))}}
     A.avancer(calme()?0:dt);A.dessiner();if(vit)lancer();else der=0}
   const lancer=()=>{if(!raf&&actif()&&!el.hidden)raf=requestAnimationFrame(boucle)};
   async function montrer(c){const j=++jeton,neuf=c!==cle;await A.montrer(c);if(j!==jeton)return false;cle=c;if(neuf&&!calme()){A.angle=-1.25;entree=0;boucle.e=0;v=0;cible=null}else if(neuf){A.angle=0;for(let i=0;i<50;i++)A.avancer(.1)}return true}
   new ResizeObserver(()=>{if(actif()&&!el.hidden){A.dessiner();lancer()}}).observe(toile.parentElement);
-  return {montrer,lancer:()=>{der=0;lancer()},tourner(d){if(calme()){A.angle+=d;A.dessiner();return}cible=(cible??A.angle)+d;v=0;repos=1.4;lancer()},afficher(o){el.hidden=!o;if(o){A.dessiner();lancer()}},get pret(){return cle},get repli(){return el===secours},moteur:()=>A};
+  // vue initiale : le chemin le plus court vers l'angle et la hauteur de départ
+  function recentrer(){const a=Math.round(A.angle/TAU)*TAU;v=0;if(calme()){A.angle=a;A.pente=.86;A.dessiner();return}entree=1;cible=a;hauteur=.86;repos=3;lancer()}
+  return {montrer,recentrer,lancer:()=>{der=0;lancer()},tourner(d){if(calme()){A.angle+=d;A.dessiner();return}cible=(cible??A.angle)+d;v=0;repos=1.4;lancer()},afficher(o){el.hidden=!o;if(o){A.dessiner();lancer()}},get pret(){return cle},get repli(){return el===secours},moteur:()=>A};
 }
 window.Atelier3D={creer,creer2D,ouvrir,PLATS};
 })();

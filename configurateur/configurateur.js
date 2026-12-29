@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 if(typeof menu==='undefined'||!window.HTMLDialogElement)return;
-const BASE=new URL('.',document.currentScript.src).href, IMG=BASE+'img/', VERSION='?v=20261229b';
+const BASE=new URL('.',document.currentScript.src).href, IMG=BASE+'img/', VERSION='?v=20261229c';
 const un=(s,r=document)=>r.querySelector(s), tous=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const borne=(v,a,b)=>Math.max(a,Math.min(b,v)), mel=(a,b,t)=>a+(b-a)*t;
 
@@ -44,7 +44,9 @@ const visuelDe=(cle,noms)=>cle==='water'?(/gaz/i.test(noms[0])?'petillante':'eau
 /* ── Textes français et anglais ─────────────────────────────────────────────── */
 const TEXTES={
   composer:['Composer mon repas','Compose my meal'],fermer:['Fermer le configurateur','Close the meal builder'],
-  prec:['Plat précédent','Previous dish'],suiv:['Plat suivant','Next dish'],
+  prec:['Plat précédent','Previous dish'],suiv:['Plat suivant','Next dish'],rang:['Plat # sur','Dish # of'],
+  suite:['Voir la suite','See more'],debut:['Revenir au début','Back to the start'],
+  emballe:['Mise en boîte de votre repas','Packing your meal'],passer:['Passer','Skip'],
   reinit:['Réinitialiser la composition','Reset the composition'],reinitCourt:['Réinitialiser','Reset'],
   annuler:['Annuler','Undo'],vide:['Composition réinitialisée.','Composition reset.'],
   acc:['Accompagnements','Sides'],boi:['Boissons','Drinks'],des:['Desserts','Desserts'],
@@ -54,10 +56,10 @@ const TEXTES={
   preparer:['Préparer ma demande','Prepare my request'],preparerLong:['Préparer ma demande à emporter','Prepare my takeaway request'],preparerLiv:['Préparer ma demande de livraison','Prepare my delivery request'],
   precision:['à préciser','to be specified'],
   noteBase:['D’après la carte affichée. Prix et portions à confirmer par le restaurant.','Based on the menu shown. Prices and portions to be confirmed by the restaurant.'],
-  noteSup:['Accompagnement supplémentaire non compris dans ce total : tarif à confirmer par le restaurant.','Extra side not included in this total: price to be confirmed by the restaurant.'],
+  noteSup:['Supplément non compris dans ce total.','Extra not included in this total.'],
   pret:['Votre demande est prête','Your request is ready'],
-  pretTexte:['Elle vous attend dans le formulaire : ajoutez la date et vos coordonnées. Rien n’est encore envoyé. Le restaurant doit confirmer la demande et le tarif.','It is waiting in the form: add the date and your contact details. Nothing has been sent yet. The restaurant must confirm the request and the price.'],
-  pretLiv:['Elle vous attend dans le formulaire : ajoutez la date, l’adresse et vos coordonnées. Rien n’est encore envoyé. La livraison et le tarif restent à confirmer par le restaurant.','It is waiting in the form: add the date, the address and your contact details. Nothing has been sent yet. Delivery and price remain to be confirmed by the restaurant.'],
+  pretTexte:['Ajoutez la date et vos coordonnées. Rien n’est encore envoyé : demande et tarif restent à confirmer par le restaurant.','Add the date and your contact details. Nothing has been sent yet: the restaurant still has to confirm the request and the price.'],
+  pretLiv:['Ajoutez la date, l’adresse et vos coordonnées. Rien n’est encore envoyé : livraison et tarif restent à confirmer par le restaurant.','Add the date, the address and your contact details. Nothing has been sent yet: the restaurant still has to confirm delivery and price.'],
   completer:['Compléter ma demande','Complete my request'],modifier:['Modifier mon repas','Edit my meal'],
   maquette:['Maquette Skyvant, non officielle. Visuels d’illustration.','Skyvant mockup, unofficial. Illustrative visuals.'],maquetteCourt:['Maquette Skyvant, non officielle','Skyvant mockup, unofficial'],
   tourner:['Faites glisser l’assiette pour la tourner','Drag the plate to spin it'],sansPersil:['Sans persil','No parsley'],
@@ -106,32 +108,34 @@ function calcul(){
   });
   return {total,incertain,r};
 }
+const supplements=r=>[...r].filter(([id,s])=>s.sup&&ARTICLES.get(id).prix===null).map(([id,s])=>[ARTICLES.get(id).noms[L()],s.sup]); // servis en plus, sans tarif connu
 const persilPossible=()=>platActif().cle==='dish1'||etat.lignes.has('riz'); // persil d'office sur le riz blanc et le mafé, retirable
 const precision=a=>{const p=PRECISIONS[a.cle];if(!p)return '';const i=etat.precisions[a.id];return i===undefined?tx('precision'):p[i][L()]};
 
 /* ── Fenêtre ─────────────────────────────────────────────────────────────────── */
 const ico=(d,plus='')=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/>'+plus+'</svg>';
-const I={croix:'M5 5l14 14M19 5 5 19',retour:'M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5',gauche:'M15 5l-7 7 7 7',droite:'M9 5l7 7-7 7',bas:'M5 9l7 7 7-7',plus:'M12 5v14M5 12h14',moins:'M5 12h14',coche:'M5 12.5l4.6 4.6L19 7.6'};
+const I={croix:'M5 5l14 14M19 5 5 19',retour:'M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5',gauche:'M15 5l-7 7 7 7',droite:'M9 5l7 7-7 7',bas:'M5 9l7 7 7-7',plus:'M12 5v14M5 12h14',moins:'M5 12h14',coche:'M5 12.5l4.6 4.6L19 7.6',fleche:'M4 12h15M13 6l6 6-6 6',saut:'M5 5l8 7-8 7zM18 5v14'};
 const D=document.createElement('dialog');
 D.id='composeur';D.className='cp';D.setAttribute('aria-labelledby','cp-sur cp-titre');
 D.innerHTML=`
 <div class="cp-fond"></div><div class="cp-decor" aria-hidden="true"><img class="cp-table" alt=""></div><div class="cp-plateau" aria-hidden="true"><img alt=""><canvas></canvas></div>
-<div class="cp-prise"></div><div class="cp-objets" aria-hidden="true"></div>
+<div class="cp-prise"></div><div class="cp-objets" aria-hidden="true"></div><div class="cp-vols" aria-hidden="true"></div>
 <div class="cp-boites" aria-hidden="true"><img class="cp-b" data-b="fond" alt=""><div class="cp-couv" data-b="dedans"><span class="cp-mot" data-t="devise"></span></div><div class="cp-couv" data-b="dessus"></div><div class="cp-couv" data-b="pli"></div><img class="cp-b" data-b="avant" alt=""><img class="cp-b" data-b="ferme" alt=""><div class="cp-sceau" data-b="sceau"><svg viewBox="0 0 100 100" fill="none" stroke="#6d4413" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="50" cy="50" r="42" stroke-width="1.6"/><circle cx="50" cy="50" r="37.5" stroke-width=".9"/><path stroke-width="2.6" d="M21 47l9.7-9 9.6 9 9.7-9 9.7 9 9.6-9 9.7 9M21 58l9.7-9 9.6 9 9.7-9 9.7 9 9.6-9 9.7 9"/><path fill="#6d4413" stroke="none" d="M50 18l4 6-4 6-4-6zM50 70l4 6-4 6-4-6z"/></svg></div></div>
 <canvas class="cp-or" aria-hidden="true"></canvas><div class="cp-carte" aria-hidden="true"><img alt=""></div>
 <header class="cp-tete"><button type="button" class="cp-rd cp-fermer" data-a="fermer">${ico(I.croix)}</button>
-<div class="cp-nom cp-nt"><p class="cp-sur" id="cp-sur" data-t="composer"></p><h2 id="cp-titre" tabindex="-1"></h2><div class="cp-pr"><button type="button" class="cp-fl" data-a="prec">${ico(I.gauche)}</button><p class="cp-prix"></p><button type="button" class="cp-fl" data-a="suiv">${ico(I.droite)}</button></div></div>
+<div class="cp-nom cp-nt"><p class="cp-sur" id="cp-sur" data-t="composer"></p><h2 id="cp-titre" tabindex="-1"></h2><div class="cp-pr"><button type="button" class="cp-fl" data-a="prec">${ico(I.gauche)}</button><div class="cp-px"><p class="cp-prix"></p><p class="cp-rang"><span class="cp-lu"></span><span aria-hidden="true"></span></p></div><button type="button" class="cp-fl" data-a="suiv">${ico(I.droite)}</button></div></div>
 <button type="button" class="cp-rd" data-a="reinit">${ico(I.retour)}</button></header>
 <p class="cp-astuce" aria-hidden="true"><span data-t="tourner"></span></p><button type="button" class="cp-persil" data-a="persil" aria-pressed="false" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9M12 12c-3.6.6-6.6-1-7-4.6C8.6 6.8 11.4 8.4 12 12ZM12 12c3.6.6 6.6-1 7-4.6C15.4 6.8 12.6 8.4 12 12ZM12 9.5C9.8 7.6 9.8 4.6 12 2.6c2.2 2 2.2 5 0 6.9Z"/></svg><span data-t="sansPersil"></span></button>
-<section class="cp-fiche"><div class="cp-onglets" role="tablist"></div><div class="cp-rail" id="cp-rail" role="tabpanel"></div>
-<div class="cp-bas"><button type="button" class="cp-voir" data-a="voir" aria-expanded="false" aria-controls="cp-panneau"><span><span data-t="repas"></span> <i class="cp-nb"></i>${ico(I.bas)}</span><b class="cp-somme"></b></button><button type="button" class="btn cp-go" data-a="preparer"><span data-t="preparer"></span></button></div><p class="cp-mention" data-t="maquetteCourt"></p></section>
+<section class="cp-fiche"><div class="cp-onglets" role="tablist"></div><div class="cp-piste"><div class="cp-rail" id="cp-rail" role="tabpanel"></div><button type="button" class="cp-def cp-g" data-a="debut" tabindex="-1">${ico(I.gauche)}</button><button type="button" class="cp-def cp-d" data-a="suite" tabindex="-1">${ico(I.droite)}</button></div>
+<div class="cp-bas"><button type="button" class="cp-voir" data-a="voir" aria-expanded="false" aria-controls="cp-panneau"><span><span data-t="repas"></span> <i class="cp-nb"></i>${ico(I.bas)}</span><b class="cp-somme"></b><em class="cp-sup" hidden></em></button><button type="button" class="btn cp-go" data-a="preparer"><span data-t="preparer"></span></button></div><p class="cp-mention" data-t="maquetteCourt"></p></section>
 <aside class="cp-panneau" id="cp-panneau" aria-labelledby="cp-pt"><div class="cp-ph"><h3 id="cp-pt" data-t="repas"></h3><i class="cp-nb"></i><button type="button" class="cp-rd" data-a="voir">${ico(I.bas)}</button></div><ul class="cp-lignes"></ul><p class="cp-vide" data-t="invite"></p>
-<div class="cp-pied"><div class="cp-tot"><span data-t="total"></span><b class="cp-somme"></b></div><p class="cp-note"></p><button type="button" class="btn cp-go" data-a="preparer"><span data-t="preparerLong"></span></button><p class="cp-mini"><button type="button" class="cp-lien" data-a="reinit" data-t="reinitCourt"></button><span data-t="maquette"></span></p></div></aside>
-<section class="cp-pret" aria-labelledby="cp-pr" hidden><svg class="cp-coche" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M19 33.5l9 9 18-20"/></svg><h3 id="cp-pr" tabindex="-1" data-t="pret"></h3><p class="cp-resume"></p><p class="cp-ptx" data-t="pretTexte"></p><div class="cp-pb"><button type="button" class="btn" data-a="completer"><span data-t="completer"></span></button><button type="button" class="cp-lien" data-a="modifier" data-t="modifier"></button></div><p class="cp-mention" data-t="maquetteCourt"></p></section>
+<div class="cp-pied"><div class="cp-tot"><span data-t="total"></span><b class="cp-somme"></b></div><em class="cp-sup cp-detail" hidden></em><p class="cp-note"></p><button type="button" class="btn cp-go" data-a="preparer"><span data-t="preparerLong"></span></button><p class="cp-mini"><button type="button" class="cp-lien" data-a="reinit" data-t="reinitCourt"></button><span data-t="maquette"></span></p></div></aside>
+<section class="cp-pret" aria-labelledby="cp-pr" hidden><svg class="cp-coche" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M19 33.5l9 9 18-20"/></svg><h3 id="cp-pr" tabindex="-1" data-t="pret"></h3><p class="cp-resume"></p><p class="cp-montant"><span data-t="total"></span> <b></b></p><em class="cp-sup cp-detail" hidden></em><button type="button" class="btn cp-suite" data-a="completer"><span data-t="completer"></span>${ico(I.fleche)}</button><p class="cp-ptx" data-t="pretTexte"></p><button type="button" class="cp-lien" data-a="modifier" data-t="modifier"></button><p class="cp-mention" data-t="maquetteCourt"></p></section>
+<div class="cp-suivi" hidden><p><span data-t="emballe"></span><i aria-hidden="true"></i></p><button type="button" data-a="passer"><span data-t="passer"></span>${ico(I.saut)}</button></div>
 <div class="cp-avis" hidden><span></span><div class="cp-pc" role="group" hidden></div><button type="button" class="cp-lien" data-a="annuler" data-t="annuler"></button></div>
 <p class="cp-sr" role="status"></p>`;
 document.body.append(D);
-const E={};['fond','decor','table','plateau','prise','objets','boites','or','carte','tete','nom','astuce','fiche','onglets','rail','bas','voir','panneau','lignes','note','pret','resume','avis','persil','sr'].forEach(k=>E[k]=un('.cp-'+k,D));
+const E={};['fond','decor','table','plateau','prise','objets','boites','or','carte','tete','nom','astuce','fiche','onglets','rail','bas','voir','panneau','lignes','note','pret','resume','avis','persil','sr','vols','piste','montant','suivi'].forEach(k=>E[k]=un('.cp-'+k,D));
 const calme=matchMedia('(prefers-reduced-motion: reduce)');
 const anime=()=>!!window.gsap&&!calme.matches;
 const forme=()=>matchMedia('(orientation:landscape) and (min-width:560px) and (max-height:560px)').matches?'paysage':innerWidth>=1000?'bureau':innerWidth>=700?'tablette':'mobile';
@@ -168,6 +172,9 @@ function mesurerEtendue(cible){
   cible.forEach((c,id)=>{const v=objets.get(id)?.v;if(!v)return;const s=DIST/(DIST-c.z*C46),l=v.l*c.k*s,X=c.x*s;haut=Math.max(haut,v.ay*l*v.r-c.z*S46*s+.05);dx=Math.max(dx,v.ax*l-X+.04,X+(1-v.ax)*l+.04)});
   etendue={haut,dx};
 }
+/* La scène s'arrête sous le titre et devant les commandes : ce qui vole, tombe ou fume n'en sort pas. */
+const bornes={tete:0,haut:0,bas:0,droite:0};
+function borner(){const p=forme()==='paysage';Object.assign(bornes,{tete:E.tete.offsetHeight,haut:E.tete.offsetHeight+4,bas:taille.h-(p?0:E.fiche.offsetHeight),droite:taille.w-(p?E.fiche.offsetWidth:cote()&&forme()==='bureau'?E.panneau.offsetWidth+16:0)});Object.assign(E.vols.style,{top:bornes.haut+'px',height:Math.max(0,bornes.bas-bornes.haut)+'px',width:bornes.droite+'px'})}
 function cadrer(mode){const z=zone(mode),u=Math.min(z.w/(2*z.dx),z.h/(z.haut+z.bas),z.bas*400),reste=Math.max(0,z.h-(z.haut+z.bas)*u);return {u,x:z.x+z.w/2,y:z.y+z.haut*u+reste*.5}}
 
 /* ── Objets de la scène ──────────────────────────────────────────────────────── */
@@ -187,7 +194,7 @@ function poser(o){
   const p=o.p,x=p.x,z=p.z,q=projeter(x,p.y,z),e=p.k*q.s*cam.u/U0;
   o.el.style.transform=`translate3d(${q.x.toFixed(2)}px,${q.y.toFixed(2)}px,0) rotate(${p.r.toFixed(2)}deg) scale(${(e*(1+p.sq*.06)).toFixed(4)},${(e*(1-p.sq*.09)).toFixed(4)}) translate(${-o.v.ax*100}%,${-o.v.ay*100}%)`;
   o.el.style.opacity=p.o;
-  const zi=o.vol?400:o.dansBoite?o.dansBoite:20+Math.round((z+2)*22);if(zi!==o.zi){o.zi=zi;o.el.style.zIndex=zi;o.om.style.zIndex=o.dansBoite?(o.dansBoite>175?178:96):''}
+  const zi=o.vol?186:o.dansBoite?o.dansBoite:20+Math.round((z+2)*22);if(zi!==o.zi){o.zi=zi;o.el.style.zIndex=zi;o.om.style.zIndex=o.dansBoite?(o.dansBoite>175?178:96):''}
   // Ombre portée : la lumière vient d'en haut à gauche. Plus l'objet monte, plus l'ombre s'éloigne, s'élargit et pâlit.
   const H=o.v.l*o.v.r*.62*p.k,g=projeter(x+H*.36+p.y*.42,0,z+H*.22+p.y*.24),om=p.k*g.s*cam.u/U0*(1+p.y*.4),la=.62+H*.62/(o.v.l*p.k);
   o.om.style.transform=`translate3d(${g.x.toFixed(2)}px,${g.y.toFixed(2)}px,0) rotate(24deg) scale(${(om*la).toFixed(4)},${(om*.5).toFixed(4)}) translate(-50%,-50%)`;
@@ -199,6 +206,7 @@ function poserDecor(){
   E.table.style.transform=`translate3d(${cam.x.toFixed(2)}px,${cam.y.toFixed(2)}px,0) scale(${e.toFixed(4)}) translate(${-t[2]*100}%,${-t[3]*100}%)`;
   E.plateau.style.transform=`translate3d(${(cam.x+plateau.x).toFixed(2)}px,${(cam.y+plateau.y+plateau.dy).toFixed(2)}px,0) scale(${(e*plateau.k).toFixed(4)})`;
   E.plateau.style.opacity=plateau.o;E.plateau.style.zIndex=plateau.z||'';
+  cuisine?.plafond((bornes.haut-cam.y-plateau.y)/(cam.u*plateau.k),.24,modeCadre==='composer'?1:0);
 }
 /* Boîte kraft : le fond et la façade sont deux images ; le couvercle est projeté à chaque instant selon son angle. */
 const B={w:.93,d:.73,h:.43,t:.02,D:1.464,lac:13*Math.PI/180,pli:.34};
@@ -230,7 +238,7 @@ function poserBoite(){
 const toutPoser=()=>{poserDecor();objets.forEach(poser);fantomes.forEach(poser);poserBoite();poserBadges()};
 const fantomes=new Set();
 function mesurer(){ // tailles de base en pixels réels, puis tout passe par des transformations
-  const c=cadrer(modeCadre);U0=c.u;Object.assign(cam,c);D.style.setProperty('--fiche',(large()&&forme()==='paysage'?0:E.fiche.offsetHeight)+'px');
+  const c=cadrer(modeCadre);U0=c.u;Object.assign(cam,c);borner();D.style.setProperty('--fiche',(large()&&forme()==='paysage'?0:E.fiche.offsetHeight)+'px');
   const dim=(el,r)=>{el.style.width=r[0]*U0+'px';el.style.height=r[1]*U0+'px'};
   dim(E.table,RENDUS.table);{const r=RENDUS.plateau,im=un('img',E.plateau),c=un('canvas',E.plateau);dim(im,r);im.style.left=-r[2]*r[0]*U0+'px';im.style.top=-r[3]*r[1]*U0+'px';dim(c,[CADRE.l,CADRE.h]);c.style.left=CADRE.x*U0+'px';c.style.top=CADRE.y*U0+'px';cuisine?.dimension(U0,devicePixelRatio)}
   ['fond','avant','ferme'].forEach(n=>dim(pieces[n],RENDUS[n]));
@@ -264,8 +272,9 @@ function majBadges(){
   poserBadges();
 }
 const envols=new Set();
-function envoler(id,r,fin){ // la vignette s'élève au-dessus de l'assiette, puis les aliments en tombent
-  const i=new Image(),s=cam.u*plateau.k,haut=Math.max(r.width*.8,cam.y-1.26*s),k=Math.min(2.1,.60*s/r.width);i.src=source(ARTICLES.get(id));i.alt='';i.className='cp-envol';Object.assign(i.style,{width:r.width+'px',left:r.left+'px',top:r.top+'px'});E.objets.append(i);
+function partirVignette(id){const c=un('.cp-case[data-id="'+id+'"]',E.rail);if(!c)return;c.classList.remove('part');void c.offsetWidth;c.classList.add('part')} // la miniature s'en va vers le haut, une autre la remplace
+function envoler(id,r,fin){ // l'aliment quitte sa miniature, sort de derrière les commandes et monte sous le titre, puis tombe dans l'assiette
+  const i=new Image(),s=cam.u*plateau.k,k=Math.min(1.9,.52*s/r.width),haut=Math.max(bornes.haut+r.width*k*.5+4,cam.y-1.02*s);i.src=source(ARTICLES.get(id));i.alt='';i.className='cp-envol';Object.assign(i.style,{width:r.width+'px',left:r.left+'px',top:r.top-bornes.haut+'px'});E.vols.append(i);partirVignette(id);
   const e={i};envols.add(e);e.t=gsap.timeline({onComplete(){i.remove();envols.delete(e)}}).to(i,{x:cam.x-r.left-r.width/2,duration:.46,ease:'sine.inOut'},0).to(i,{y:haut-r.top-r.width*.5,scale:k,duration:.46,ease:'power2.out'},0).to(i,{rotation:-16,duration:.46,ease:'power1.inOut'},0).to(i,{opacity:0,duration:.17,ease:'power1.in'},.36).add(fin,.27);
 }
 
@@ -279,7 +288,7 @@ function placer(anim=true,sauf=null){
   const table=(ids,de,a,k)=>arc(ids.length,de,a).forEach((t,i)=>{const e=ids.length>3&&i%2?1.26:1;cible.set(ids[i],{x:rx*(e>1?1.02:1)*Math.cos(t),z:rz*e*Math.sin(t),k})});
   const deux=boi.length===2;table(boi,serre?(dense?-34:deux?-34:-44):-6,serre?(deux?-72:-92):-62,kb); // deux boissons restent côté droit, le titre respire
   table(des,serre?-138:-176,serre?-114:-136,serre?.98:1.1);
-  mesurerEtendue(cible);const c=cadrer(modeCadre);
+  mesurerEtendue(cible);const c=cadrer(modeCadre);borner();
   if(!anim||!anime()){Object.assign(cam,c);toutPoser()}
   else if(Math.abs(c.u-cam.u)>.5||Math.abs(c.x-cam.x)>.5||Math.abs(c.y-cam.y)>.5){gsap.killTweensOf(cam);gsap.to(cam,{...c,duration:.8,ease:'power2.inOut',onUpdate:toutPoser})}
   cible.forEach((c,id)=>{
@@ -295,7 +304,8 @@ function choc(force=1){ // la table encaisse la pose d'un verre
 function voler(o,depuis,fin){ // de la vignette vers la table : montée ample, chute, rebond amorti
   const c=o.cible,p=o.p,dep=depuisEcran(o,depuis.left,depuis.top,depuis.width),{x,z}=c;
   o.vol=1;  Object.assign(p,dep,{r:0,o:1,sq:0});dimObjet(o);poser(o);
-  const h=.62,maj=()=>poser(o);
+  let h=.62;for(const l=o.v.ay*o.v.l*o.v.r*c.k*1.13;h>.08;h-=.06){const q=projeter(x,h,z);if(q.y-l*q.s*cam.u>=bornes.haut+4)break} // le verre passe sous le titre
+  const maj=()=>poser(o);partirVignette(o.id);
   const t=o.fil=gsap.timeline({onUpdate:maj});
   t.to(p,{x,z,duration:.80,ease:'sine.inOut'},0).to(p,{y:h,duration:.50,ease:'power2.out'},0).to(p,{k:c.k*1.13,duration:.46,ease:'power1.inOut'},0).to(p,{r:-8,duration:.17,ease:'sine.out'},0).to(p,{r:3.5,duration:.33,ease:'sine.inOut'},.17)
    .to(p,{y:0,duration:.30,ease:'power2.in'},.50).to(p,{k:c.k,duration:.32,ease:'power1.in'},.48).to(p,{r:0,duration:.28,ease:'sine.in'},.5)
@@ -338,7 +348,7 @@ function partir(o,retard=0){
   if(!anime()){detruire(o);return}
   o.fil?.kill();gsap.killTweensOf(o.p);
   o.vol=1;fantomes.add(o);
-  gsap.to(o.p,{y:'+=.55',k:'*=.72',r:-8,o:0,duration:.46,delay:retard,ease:'power2.in',onUpdate:poser,onUpdateParams:[o],onComplete:()=>{fantomes.delete(o);detruire(o)}});
+  gsap.to(o.p,{y:'+=.14',k:'*=.72',r:-8,o:0,duration:.46,delay:retard,ease:'power2.in',onUpdate:poser,onUpdateParams:[o],onComplete:()=>{fantomes.delete(o);detruire(o)}});
 }
 function compteur(o,pop){
   if(!o)return;const n=etat.lignes.get(o.id)||0;o.nb.textContent='×'+n;o.nb.classList.toggle('on',n>1);
@@ -413,12 +423,16 @@ const prixArticle=a=>{
 function textes(){
   const liv=purpose.value==='delivery';un('.cp-panneau .cp-go span',D).dataset.t=liv?'preparerLiv':'preparerLong';un('.cp-ptx',D).dataset.t=liv?'pretLiv':'pretTexte';
   tous('[data-t]',D).forEach(e=>e.textContent=tx(e.dataset.t));
-  const nom={fermer:'fermer',prec:'prec',suiv:'suiv',reinit:'reinit'};
+  const nom={fermer:'fermer',prec:'prec',suiv:'suiv',reinit:'reinit',suite:'suite',debut:'debut'};
   Object.entries(nom).forEach(([a,c])=>tous('button[data-a="'+a+'"]:not(.cp-lien)',D).forEach(b=>{b.setAttribute('aria-label',tx(c));b.title=tx(c)}));
   un('.cp-ph button',D).setAttribute('aria-label',tx('replier'));E.fiche.setAttribute('aria-label',tx('ajouter'));
   E.onglets.setAttribute('aria-label',tx('ajouter'));
 }
-function titre(){const p=platActif();un('#cp-titre',D).textContent=p.noms[L()];un('.cp-prix',D).textContent=euro(p.prix)}
+function titre(){
+  const p=platActif(),h=un('#cp-titre',D),r=un('.cp-rang',D).children;h.textContent=p.noms[L()];h.classList.toggle('cp-long',p.noms[L()].length>15);un('.cp-prix',D).textContent=euro(p.prix);
+  r[0].textContent=tx('rang').replace('#',etat.plat+1)+' '+plats.length;r[1].textContent=(etat.plat+1)+' / '+plats.length;
+  if(D.open&&modeCadre==='composer'&&bornes.tete&&!sequence?.isActive()&&Math.abs(E.tete.offsetHeight-bornes.tete)>2)placer(true); // titre sur deux lignes : la scène descend d'autant
+}
 function rendreOnglets(){
   E.onglets.replaceChildren(...GROUPES.map((g,i)=>{
     const b=document.createElement('button');b.type='button';b.role='tab';b.id='cp-o'+i;b.setAttribute('aria-controls','cp-rail');b.setAttribute('aria-selected',String(i===onglet));b.tabIndex=i===onglet?0:-1;
@@ -426,6 +440,12 @@ function rendreOnglets(){
   }));
   E.rail.setAttribute('aria-labelledby','cp-o'+onglet);
 }
+function bordsRail(){const m=E.rail.scrollWidth-E.rail.clientWidth,x=E.rail.scrollLeft;E.piste.classList.toggle('g',m>8&&x>8);E.piste.classList.toggle('d',m>8&&x<m-8)} // fondu et flèche tant qu'il reste des choix de ce côté
+E.rail.addEventListener('scroll',bordsRail,{passive:true});
+function defiler(s){E.rail.scrollTo({left:s<0?0:E.rail.scrollLeft+E.rail.clientWidth*.72,behavior:calme.matches?'auto':'smooth'})}
+let invite=false;function inviterRail(){ // à la première ouverture, le carrousel glisse un peu : il y a une suite
+  if(invite||!anime()||!E.piste.classList.contains('d'))return;invite=true;const r=E.rail;r.style.scrollSnapType='none';const fin=()=>{r.style.scrollSnapType=''};
+  gsap.timeline({onComplete:fin,onInterrupt:fin}).to(r,{scrollLeft:54,duration:.55,ease:'sine.inOut'},.5).to(r,{scrollLeft:0,duration:.6,ease:'sine.inOut'});r.addEventListener('pointerdown',()=>{gsap.killTweensOf(r);fin()},{once:true})}
 function rendreRail(entree){
   E.rail.replaceChildren(...GROUPES[onglet].articles.map(a=>{
     const c=document.createElement('div');c.className='cp-case'+(a.v?'':' cp-photo');c.dataset.id=a.id;
@@ -433,13 +453,13 @@ function rendreRail(entree){
     const im=un('img',c);im.onload=()=>c.classList.add('ok');im.onerror=()=>c.classList.add('ok','cp-absent');im.src=source(a);if(im.complete&&im.naturalWidth)c.classList.add('ok');
     return c;
   }));
-  majTuiles();E.rail.scrollLeft=0;
+  majTuiles();E.rail.scrollLeft=0;bordsRail();
   if(entree&&anime())gsap.from(E.rail.children,{x:26*entree,opacity:0,duration:.42,stagger:.045,ease:'power3.out',clearProps:'transform,opacity'});
 }
 function majTuiles(){
   tous('.cp-case',E.rail).forEach(c=>{
     const a=ARTICLES.get(c.dataset.id),n=etat.lignes.get(a.id)||0,t=un('.cp-tuile',c),avant=+c.dataset.n||0;c.dataset.n=n;
-    un('b',c).textContent=a.noms[L()];{const x=prixArticle(a);un('small',c).textContent=x===tx('aConfirmer')?tx('aConfirmerCourt'):x}un('.cp-qt',c).textContent=n;c.classList.toggle('on',n>0);
+    un('b',c).textContent=a.noms[L()];{const x=prixArticle(a),s=un('small',c),q=x===tx('aConfirmer');s.textContent=q?tx('aConfirmerCourt'):x;s.className=q?'cp-ac':x===tx('auChoix')?'cp-inclus':''}un('.cp-qt',c).textContent=n;c.classList.toggle('on',n>0);
     t.setAttribute('aria-label',a.noms[L()]+', '+prixArticle(a)+(n?', × '+n:'')+'. '+tx('plus'));un('.cp-ote',c).setAttribute('aria-label',a.noms[L()]+'. '+tx('moins'));un('.cp-ote',c).hidden=!n;
     if(n>avant&&anime())gsap.fromTo(un('.cp-qt',c),{scale:.4},{scale:1,duration:.5,ease:'back.out(2.6)'});
   });
@@ -475,9 +495,11 @@ function maj(message){
   const ecrire=()=>tous('.cp-somme',D).forEach(e=>e.textContent=euro(Math.round(somme.v)));
   if(anime()&&D.open&&somme.v&&somme.v!==total){gsap.killTweensOf(somme);gsap.to(somme,{v:total,duration:.55,ease:'power2.out',onUpdate:ecrire,onComplete:()=>{somme.v=total;ecrire()}});gsap.fromTo(tous('.cp-somme',D),{scale:1.07},{scale:1,duration:.45,ease:'power2.out'})}
   else{somme.v=total;ecrire()}
+  const sup=supplements(r),combien=sup.reduce((q,s)=>q+s[1],0);
+  tous('.cp-sup',D).forEach(e=>{e.hidden=!combien;e.textContent=e.classList.contains('cp-detail')?'+ '+sup.map(([m,q])=>m+(q>1?'\u00a0×\u00a0'+q:'')).join(', ')+(L()?': ':'\u00a0: ')+tx('aConfirmer').toLowerCase():'+ '+combien+' '+tx('aConfirmerCourt').toLowerCase()});
   E.note.textContent=tx('noteBase')+(incertain?' '+tx('noteSup'):'');E.note.classList.toggle('cp-inc',incertain);
   titre();majLignes(r);majTuiles();rendreOnglets();majBadges();{const cache=E.persil.hidden;E.persil.hidden=!persilPossible();if(cache&&!E.persil.hidden)nommerPersil(4600)}E.persil.setAttribute('aria-pressed',String(!etat.persil));
-  un('.cp-voir',D).setAttribute('aria-label',tx('repas')+', '+n+'. '+tx('total')+' '+euro(total));
+  un('.cp-voir',D).setAttribute('aria-label',tx('repas')+', '+n+'. '+tx('total')+' '+euro(total)+(combien?'. + '+combien+' '+tx('aConfirmerCourt').toLowerCase():''));
   un('.cp-vide',D).hidden=etat.lignes.size>0;
   if(message)dire(message);
 }
@@ -567,8 +589,8 @@ async function entree(cadre,im){
    .to(E.decor,{opacity:1,duration:.75,ease:'power2.out'},m+.12).to(P,{x:0,y:0,k:1,duration:.82},m+.46).add(()=>{choc(1.2);eclat(12)},m+1.27)
    .fromTo(E.fiche,{autoAlpha:0,y:70},{autoAlpha:1,y:0,duration:.75,ease:'expo.out',clearProps:'transform'},m+.62).fromTo(E.rail.children,{y:26,opacity:0},{y:0,opacity:1,duration:.55,stagger:.05,ease:'power3.out',clearProps:'transform,opacity'},m+.74)
    .fromTo(E.panneau,{autoAlpha:0,x:cote()?60:0},{autoAlpha:1,x:0,duration:.75,ease:'expo.out',clearProps:'all'},m+.62).to(E.persil,{opacity:1,duration:.4,clearProps:'opacity'},m+1.0);
-  autres.forEach((x,i)=>{x.p.y=.4;t.to(x.p,{o:1,y:0,duration:.5,ease:'bounce.out'},m+1.1+i*.07)});
-  t.add(()=>{E.carte.style.display='none';E.astuce.classList.add('on');nommerPersil(4600);voisins();proposer('plat');setTimeout(()=>E.astuce.classList.add('vu'),5200)});
+  autres.forEach((x,i)=>{x.p.y=.16;t.to(x.p,{o:1,y:0,duration:.5,ease:'bounce.out'},m+1.1+i*.07)});
+  t.add(()=>{E.carte.style.display='none';E.astuce.classList.add('on');nommerPersil(4600);voisins();proposer('plat');bordsRail();inviterRail();setTimeout(()=>E.astuce.classList.add('vu'),5200)});
   if(ouvertures>1)t.timeScale(1.35);
 }
 function eclat(n){const s=cam.u;semer(n,i=>{const a=Math.PI*2*(i+Math.random()*.6)/n;return {x:cam.x+Math.cos(a)*s,y:cam.y+Math.sin(a)*s*.72,vx:Math.cos(a)*(26+Math.random()*34),vy:Math.sin(a)*14-12-Math.random()*16,g:26,d:.55+Math.random()*.4,r:2+Math.random()*2.4}})} // poussière d'or au bord de l'assiette
@@ -583,8 +605,8 @@ D.addEventListener('pointerdown',()=>{if(sequence?.isActive()&&!D.classList.cont
 function nettoyer(){
   sequence?.kill();sequence=null;cuisine?.fermer();cuisine=null;un('canvas',E.plateau).className='';envols.forEach(e=>{e.t.kill();e.i.remove()});envols.clear();badges.forEach(b=>b.remove());badges.clear();grains.length=0;clearTimeout(minuterie);memoire=null;prise=null;
   [...objets.values(),...fantomes].forEach(o=>{o.fil?.kill();window.gsap?.killTweensOf(o.p);detruire(o)});objets.clear();fantomes.clear();
-  const g=window.gsap;if(g){g.killTweensOf([cam,plateau,boite,D,E.tete,E.fiche,E.panneau,E.fond,E.decor,E.nom,E.pret,E.persil,remise,E.carte]);g.set([D,E.tete,E.fiche,E.panneau,E.fond,E.decor,E.nom,E.pret,E.persil,remise,...tous('.cp-nt>*,.cp-pret>*,.cp-rail>*',D)],{clearProps:'all'})}
-  enPreparation=false;modeCadre='composer';boite.o=0;E.boites.style.display='none';E.carte.style.display='none';E.carte.classList.remove('cp-patiente');E.pret.hidden=E.avis.hidden=true;E.sr.textContent='';E.pret.classList.remove('on');pieces.sceau.classList.remove('eclat');D.classList.remove('cp-emballage','cp-ouvert','cp-fige');
+  const g=window.gsap;if(g){g.killTweensOf([cam,plateau,boite,D,E.suivi,E.rail,E.tete,E.fiche,E.panneau,E.fond,E.decor,E.nom,E.pret,E.persil,remise,E.carte]);g.set([D,E.tete,E.fiche,E.panneau,E.fond,E.decor,E.nom,E.pret,E.persil,remise,...tous('.cp-nt>*,.cp-pret>*,.cp-rail>*',D)],{clearProps:'all'})}
+  enPreparation=false;modeCadre='composer';E.suivi.hidden=true;boite.o=0;E.boites.style.display='none';E.carte.style.display='none';E.carte.classList.remove('cp-patiente');E.pret.hidden=E.avis.hidden=true;E.sr.textContent='';E.pret.classList.remove('on');pieces.sceau.classList.remove('eclat');D.classList.remove('cp-emballage','cp-ouvert','cp-fige');
   aligner();const f=origine;origine=null;f?.focus?.({preventScroll:true});
 }
 function fermer(suite){
@@ -609,19 +631,19 @@ async function preparer(){
   if(enPreparation||modeCadre!=='composer')return;achever();enPreparation=true;
   transmettre();chargerBoite();ouvrirPanneau(false);E.avis.hidden=true;
   const {total}=calcul(),items=[platActif(),...[...etat.lignes.keys()].map(i=>ARTICLES.get(i))];
-  E.resume.innerHTML='<span></span><b></b>';E.resume.firstChild.textContent=items.map((a,i)=>a.noms[L()]+'\u00a0×\u00a0'+(i?etat.lignes.get(a.id):etat.qte)).join('\u00a0· ');E.resume.lastChild.textContent=tx('total')+' : '+euro(total);
+  E.resume.textContent=items.map((a,i)=>{const q=i?etat.lignes.get(a.id):etat.qte;return a.noms[L()]+(q>1?'\u00a0×\u00a0'+q:'')}).join('\u00a0· ');un('b',E.montant).textContent=euro(total);
   E.pret.hidden=false;D.classList.add('cp-emballage');
   if(!anime()){
     modeCadre='boite';mesurer();objets.forEach(o=>{o.p.o=0});plateau.o=0;Object.assign(boite,{o:1,a:0,f:88,ferme:1,sceau:1,sk:1,saut:0,clos:1});toutPoser();D.classList.add('cp-fige');finPret();return;
   }
-  gsap.set(E.pret,{autoAlpha:0});await pretes(['fond','avant','ferme'].map(n=>pieces[n]),2500);await attente();
+  gsap.set(E.pret,{autoAlpha:0});sauter=enBoite=false;E.suivi.style.setProperty('--p',0);E.suivi.hidden=false;gsap.fromTo(E.suivi,{autoAlpha:0,y:16},{autoAlpha:1,y:0,duration:.4,delay:.25,ease:'power2.out'});setTimeout(()=>{if(enPreparation&&!E.suivi.hidden)un('button',E.suivi).focus({preventScroll:true})},420);await pretes(['fond','avant','ferme'].map(n=>pieces[n]),2500);await attente();
   if(!D.open){enPreparation=false;return}
   modeCadre='ouverte';const c=cadrer('ouverte'),c2=cadrer('boite');
   // Le repas se soulève, l'assiette s'efface, puis il est posé d'un bloc dans la boîte.
   fantomes.forEach(f=>{f.fil?.kill();gsap.killTweensOf(f.p);detruire(f)});fantomes.clear();envols.forEach(e=>{e.t.kill();e.i.remove()});envols.clear();cuisine?.finir();gsap.killTweensOf(plateau);Object.assign(plateau,{x:0,y:0,dy:0,k:1,o:1});
   objets.forEach(o=>{o.fil?.kill();gsap.killTweensOf(o.p);o.vol=0;o.p.o=1;o.p.sq=0;compteur(o)});
   const boissons=[...objets.values()],P=plateau,assiette={v:1};
-  const t=sequence=gsap.timeline({onUpdate:toutPoser,defaults:{ease:'power3.inOut'}});
+  const t=sequence=gsap.timeline({onUpdate(){toutPoser();E.suivi.style.setProperty('--p',Math.min(1,t.time()/finBoite).toFixed(3))},defaults:{ease:'power3.inOut'}});let finBoite=9;
   t.to(cote()?[E.fiche,E.panneau]:E.fiche,{autoAlpha:0,y:cote()?0:60,duration:.4,ease:'power2.in'},0).to([E.nom,E.persil],{autoAlpha:0,duration:.3},0).to(un('.cp-tete [data-a="reinit"]',D),{autoAlpha:0,duration:.3},0)
    .to(cam,{u:c.u,x:c.x,y:c.y,duration:.85},.05);
   const haut=()=>-c.u*.98,dans=()=>{const q=projeter(0,.10,0);return q.y-cam.y};
@@ -637,22 +659,25 @@ async function preparer(){
   t.set(boite,{clos:1},q-.02).to(boite,{f:70,duration:.5,ease:'sine.inOut'},q).to(boite,{a:0,duration:.62,ease:'power2.in'},q+.06).to(boite,{f:88,duration:.2},q+.45)
    .add(()=>{P.o=0},q+.68).to(boite,{a:5.5,duration:.09,ease:'power2.out'},q+.68).to(boite,{a:0,duration:.13,ease:'power2.in'},q+.77).to(boite,{saut:4,duration:.07},q+.68).to(boite,{saut:0,duration:.4,ease:'elastic.out(1.2,.4)'},q+.75)
    .to(boite,{ferme:1,duration:.12,ease:'none'},q+.90);
-  const fs=q+1.02;
+  const fs=q+1.02;finBoite=fs+.3;t.to(E.suivi,{autoAlpha:0,duration:.22,ease:'power1.in',onComplete(){E.suivi.hidden=true}},fs+.16);
   t.to(cam,{u:c2.u,x:c2.x,y:c2.y,duration:1.15,ease:'power2.inOut',onStart(){modeCadre='boite'}},q+.42);
   t.set(boite,{sk:2.7,sceau:0},fs).to(boite,{sceau:1,duration:.12,ease:'none'},fs).to(boite,{sk:1,duration:.30,ease:'power3.in'},fs)
    .add(()=>{const [x,y]=pB(0,B.h+B.t,B.d-.19);gerbe(x,y,large()?130:96);pieces.sceau.classList.add('eclat')},fs+.30)
    .to(boite,{saut:5,duration:.06},fs+.30).to(boite,{saut:-15,duration:.24,ease:'power2.out'},fs+.36).to(boite,{saut:0,duration:.52,ease:'bounce.out'},fs+.60)
    .fromTo(E.pret,{autoAlpha:0,y:large()?0:80,x:large()?60:0},{autoAlpha:1,y:0,x:0,duration:.8,ease:'expo.out'},fs+.34).fromTo('.cp-coche circle',{strokeDashoffset:183},{strokeDashoffset:0,duration:.8,ease:'power2.inOut'},fs+.42).fromTo('.cp-coche path',{strokeDashoffset:44},{strokeDashoffset:0,duration:.4,ease:'power2.out'},fs+1.08)
-   .fromTo('.cp-pret>:not(svg)',{y:16,opacity:0},{y:0,opacity:1,duration:.55,stagger:.07,ease:'power3.out',clearProps:'transform,opacity'},fs+.52).add(finPret,fs+.62);
+   .fromTo('.cp-pret>:not(svg)',{y:16,opacity:0},{y:0,opacity:1,duration:.55,stagger:.06,ease:'power3.out',clearProps:'transform,opacity'},fs+.52).add(finPret,fs+.62);
+  enBoite=true;if(sauter)passer();
 }
-function finPret(){enPreparation=false;E.pret.classList.add('on');un('#cp-pr',D).focus({preventScroll:true});dire(tx('pret')+'. '+E.resume.textContent)}
+let sauter=false,enBoite=false;
+function passer(){if(!enPreparation)return;if(!enBoite){sauter=true;return}sequence.progress(1);E.suivi.hidden=true;toutPoser()} // la confirmation tout de suite, sans l'animation
+function finPret(){enPreparation=false;E.pret.classList.add('on');un('#cp-pr',D).focus({preventScroll:true});dire(tx('pret')+'. '+E.resume.textContent+'. '+E.montant.textContent)}
 function reprendre(){ // retour à la composition
-  sequence?.kill();sequence=null;enPreparation=false;modeCadre='composer';E.pret.classList.remove('on');pieces.sceau.classList.remove('eclat');
+  sequence?.kill();sequence=null;enPreparation=false;modeCadre='composer';E.suivi.hidden=true;E.pret.classList.remove('on');pieces.sceau.classList.remove('eclat');
   const fin=()=>{E.pret.hidden=true;D.classList.remove('cp-emballage','cp-fige');Object.assign(boite,{o:0,a:106,f:24,ferme:0,sceau:0,saut:0,clos:0});Object.assign(plateau,{x:0,y:0,dy:0,k:1,o:1,z:0});cuisine?.assiette(1);window.gsap?.set([E.fiche,E.panneau,E.nom,E.pret,E.persil,un('.cp-tete [data-a="reinit"]',D)],{clearProps:'all'});mesurer();peupler();toutPoser();ouvrirPanneau(false);un('#cp-titre',D).focus({preventScroll:true})};
   if(!anime()){fin();return}
   sequence=gsap.timeline({onUpdate:toutPoser}).to(E.pret,{autoAlpha:0,y:40,duration:.25,ease:'power2.in'}).to(boite,{o:0,k:.9,duration:.3},0).add(()=>{
     fin();gsap.from([E.fiche,E.panneau],{autoAlpha:0,y:40,duration:.5,ease:'expo.out',clearProps:'all'});gsap.fromTo(plateau,{k:.88,o:0},{k:1,o:1,duration:.6,ease:'power3.out',onUpdate:toutPoser});
-    let i=0;objets.forEach(o=>gsap.fromTo(o.p,{y:.5,o:0},{y:0,o:1,duration:.55,delay:.12+.05*i++,ease:'bounce.out',onUpdate:poser,onUpdateParams:[o]}));cuisine?.tourner(1,1.3);
+    let i=0;objets.forEach(o=>gsap.fromTo(o.p,{y:.16,o:0},{y:0,o:1,duration:.55,delay:.12+.05*i++,ease:'bounce.out',onUpdate:poser,onUpdateParams:[o]}));cuisine?.tourner(1,1.3);
   });
 }
 
@@ -703,7 +728,7 @@ function completer(){
 /* ── Événements ──────────────────────────────────────────────────────────────── */
 D.addEventListener('click',e=>{
   const b=e.target.closest('[data-a],[role="tab"]');if(!b||b.disabled)return;if(b.role==='tab'||b.getAttribute('role')==='tab'){changerOnglet(+b.dataset.i,true);return}
-  if(enPreparation&&b.dataset.a!=='fermer')return; // la demande est en cours d'emballage
+  if(enPreparation&&!['fermer','passer'].includes(b.dataset.a))return; // la demande est en cours d'emballage
   const id=b.closest('[data-id]')?.dataset.id,li=b.closest('li');
   switch(b.dataset.a){
     case 'fermer':fermer();break;case 'prec':changer(-1);break;case 'suiv':changer(1);break;
@@ -714,7 +739,7 @@ D.addEventListener('click',e=>{
     case 'precision':{const q=b.dataset.pour,c=q==='plat'?platActif().id:q,k=+b.dataset.k,ici=E.avis.contains(b);if(etat.precisions[c]===k&&!ici)delete etat.precisions[c];else etat.precisions[c]=k;if(q==='plat'){if(!un('canvas.on',E.plateau))apercuFixe();dresser()}maj(b.textContent);
       if(ici){b.setAttribute('aria-pressed','true');clearTimeout(minuterie);minuterie=setTimeout(()=>{E.avis.hidden=true},700);un('.cp-voir',D).focus({preventScroll:true})}else un('li[data-id="'+q+'"] .cp-pc button[data-k="'+k+'"]',D)?.focus({preventScroll:true})}break;
     case 'persil':etat.persil=!etat.persil;nommerPersil(2600);cuisine?.persil(etat.persil);maj(tx('sansPersil')+' : '+(etat.persil?'✕':'✓'));break;
-    case 'preparer':preparer();break;case 'completer':completer();break;case 'modifier':reprendre();break;
+    case 'preparer':preparer();break;case 'passer':passer();break;case 'suite':defiler(1);break;case 'debut':defiler(-1);break;case 'completer':completer();break;case 'modifier':reprendre();break;
   }
 });
 E.onglets.addEventListener('keydown',e=>{const n=GROUPES.length,i={ArrowRight:onglet+1,ArrowLeft:onglet-1,Home:0,End:n-1}[e.key];if(i===undefined)return;e.preventDefault();changerOnglet((i+n)%n,true)});
@@ -724,14 +749,14 @@ E.rail.addEventListener('keydown',e=>{
 });
 D.addEventListener('cancel',e=>{e.preventDefault();if(D.classList.contains('cp-ouvert')){ouvrirPanneau(false);un('.cp-voir',D).focus({preventScroll:true})}else fermer()});
 D.addEventListener('close',()=>{if(objets.size&&!D.open)nettoyer()}); // fermeture décidée par le navigateur
-let refaire=0;addEventListener('resize',()=>{if(!D.open)return;cancelAnimationFrame(refaire);refaire=requestAnimationFrame(()=>{if(sequence?.isActive())sequence.progress(1);ouvrirPanneau(D.classList.contains('cp-ouvert'));mesurer();if(modeCadre==='composer')placer(false);toutPoser()})});
+let refaire=0;addEventListener('resize',()=>{if(!D.open)return;cancelAnimationFrame(refaire);refaire=requestAnimationFrame(()=>{if(sequence?.isActive())sequence.progress(1);ouvrirPanneau(D.classList.contains('cp-ouvert'));mesurer();if(modeCadre==='composer')placer(false);toutPoser();bordsRail()})});
 new MutationObserver(()=>{textes();bouton.lastChild.textContent=tx('composer');titre();rendreOnglets();rendreRail();maj();suivreMotif()}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 
 /* ── Bouton dans la collection Signature ─────────────────────────────────────── */
 const bouton=document.createElement('button');bouton.type='button';bouton.id='composer-repas';bouton.className='btn cp-entree';bouton.setAttribute('aria-haspopup','dialog');
 bouton.innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="11" cy="15" rx="9.3" ry="5.4"/><path d="M5.6 14.2c.9-1.5 3-2.4 5.4-2.4s4.5.9 5.4 2.4M18.5 2.6v6.4M15.3 5.8h6.4"/></svg><span></span>';bouton.lastChild.textContent=tx('composer');
 bouton.onclick=()=>ouvrir('carte');
-const actions=un('.story-actions');actions.prepend(bouton);actions.classList.add('cp-actions');
+const actions=un('.story-actions');(un('#dish-price')||actions).after(bouton);actions.classList.add('cp-actions');
 // Préchargement discret : seulement quand le bouton approche de l'écran, jamais en économie de données.
 const precharger=()=>{if(eco())return;const p=platDuSelecteur()||plats[0];[p.v,'table'].forEach(n=>{new Image().src=IMG+n+'.webp'+VERSION});chargerMoteur().catch(()=>{})};
 if('IntersectionObserver'in window){const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){o.disconnect();('requestIdleCallback'in window?requestIdleCallback:setTimeout)(precharger)}},{rootMargin:'200px'});o.observe(bouton)}
