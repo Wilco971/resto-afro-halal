@@ -39,9 +39,9 @@
 .cp-or{position:absolute;inset:0;width:100%;height:100%;z-index:450;pointer-events:none}
 /* Boîte kraft */
 .cp-couv{background:#8a6238 center/100% 100% no-repeat;backface-visibility:visible}
-.cp-kraft .cp-couv[data-b=dedans]{background-image:url(img/boite-dedans.webp?v=20261229)}
-.cp-kraft .cp-couv[data-b=dessus]{background-image:url(img/boite-dessus.webp?v=20261229)}
-.cp-kraft .cp-couv[data-b=pli]{background-image:url(img/boite-dedans.webp?v=20261229);background-size:100% 400%;filter:brightness(1.07);border-radius:0 0 9% 9%/0 0 30% 30%}
+.cp-kraft .cp-couv[data-b=dedans]{background-image:url(img/boite-dedans.webp?v=20261229b)}
+.cp-kraft .cp-couv[data-b=dessus]{background-image:url(img/boite-dessus.webp?v=20261229b)}
+.cp-kraft .cp-couv[data-b=pli]{background-image:url(img/boite-dedans.webp?v=20261229b);background-size:100% 400%;filter:brightness(1.07);border-radius:0 0 9% 9%/0 0 30% 30%}
 .cp-couv::after{content:"";position:absolute;inset:0;background:#1d1003;opacity:var(--n,0)}
 .cp-couv[data-b=pli]::after{display:none}
 .cp-mot{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:italic 400 1em/1.08 var(--serif);color:#2b2a17;opacity:.62;padding:12%;text-wrap:balance}

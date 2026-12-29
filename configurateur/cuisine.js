@@ -33,7 +33,7 @@ void main(){vec4 c=texture2D(tex,uv.xy+v*uv.zw);
   if(rel>0.)c.rgb=min(c.rgb*clamp(texture2D(eclat,vl).r/max(texture2D(eclat,v).r,.05),.74,1.5),vec3(c.a)); // la lumière reste en place quand le tas tourne
   gl_FragColor=c*op;}`;
 const F_OMBRE=P+`uniform vec4 t;void main(){vec2 d=(v-.5)*2.;float a=1.-smoothstep(t.w,1.,length(d));gl_FragColor=vec4(0.,0.,0.,a*a*t.x);}`;
-const F_SILHOUETTE=P+`uniform sampler2D tex;uniform float op;uniform vec2 dec;void main(){vec2 w=(v-.5)*1.16+.5-dec;vec2 b=smoothstep(vec2(-.08),vec2(.09),w)*smoothstep(vec2(1.08),vec2(.91),w);float a=texture2D(tex,clamp(w,0.,1.),4.6).a*.5+texture2D(tex,clamp(w,0.,1.),3.2).a*.5;gl_FragColor=vec4(0.,0.,0.,a*op*b.x*b.y);}`;
+const F_SILHOUETTE=P+`uniform sampler2D tex;uniform float op,mir;uniform vec2 dec;void main(){vec2 w=(v-.5)*1.16+.5-dec;vec2 b=smoothstep(vec2(-.08),vec2(.09),w)*smoothstep(vec2(1.08),vec2(.91),w);if(mir<0.)w.x=1.-w.x;float a=texture2D(tex,clamp(w,0.,1.),4.).a*.55+texture2D(tex,clamp(w,0.,1.),2.6).a*.45;gl_FragColor=vec4(0.,0.,0.,a*op*b.x*b.y);}`;
 /* La sauce arrive en `src` et progresse selon une carte des heures d'arrivée, calculée dans sa forme finale :
    elle contourne donc le riz et ne peut pas déborder. À la fin, l'image est exactement la photo du plat. */
 const NAPPE=`uniform sampler2D tex,carte;uniform vec2 src,asp;uniform float T,tps,flux,op;
@@ -144,7 +144,7 @@ function rendre2D(toile,{base,suffixe}){
     if(n==='assiette')image(pret('assiette-noire'),v.c,null,v.op);
     else if(n==='calque'||n==='nappe'){const part=n==='nappe'?v.T:v.av;if(part===undefined||part>=1){image(v.tex,v.c,v.uv,v.op);return}if(part<=0)return;
       g.save();g.beginPath();g.ellipse(X(v.c[0]+v.c[2]*v.src[0]),Y(v.c[1]+v.c[3]*v.src[1]),v.c[2]*cam[2]*1.05*part+1,v.c[3]*cam[2]*1.05*part+1,0,0,TAU);g.clip();image(v.tex,v.c,v.uv,v.op);g.restore()}
-    else if(n==='silhouette'){if(!v.tex||v.op<=0)return;g.save();g.shadowColor='rgba(0,0,0,'+v.op+')';g.shadowBlur=.07*cam[2]*D;g.shadowOffsetX=.03*cam[2]*D;g.shadowOffsetY=.035*cam[2]*D;image(v.tex,v.c,null,1);g.restore()}
+    else if(n==='silhouette'){if(!v.tex||v.op<=0)return;g.save();g.shadowColor='rgba(0,0,0,'+v.op+')';g.shadowBlur=.07*cam[2]*D;g.shadowOffsetX=.03*cam[2]*D;g.shadowOffsetY=.035*cam[2]*D;image(v.tex,v.c,v.uv,1);g.restore()}
     else if(n==='objet'){if(!v.tex||v.t[3]<=0)return;const [x,y,l,h]=v.c,im=v.tex,[a,b,w,k]=v.uv||[0,0,1,1];g.save();g.globalAlpha=Math.min(1,v.t[3]);g.translate(X(x),Y(y));g.rotate(Math.atan2(v.r[1],v.r[0]));if(w<0)g.scale(-1,1);const r=w<0?1-v.r[2]:v.r[2];g.drawImage(im,(w<0?a+w:a)*im.naturalWidth,b*im.naturalHeight,Math.abs(w)*im.naturalWidth,k*im.naturalHeight,-r*l*cam[2],-v.r[3]*h*cam[2],l*cam[2],h*cam[2]);g.restore()}
     else if(n==='filet'){if(!v.tex)return;const [x,y,l,h]=v.c,a=v.e[1]*h,b=Math.min(1,v.e[0])*h,w=l*.24*v.e[2];if(b>a){g.globalAlpha=v.op;g.drawImage(v.tex,X(x)-w*cam[2]/2,Y(y+a),w*cam[2],(b-a)*cam[2]);g.globalAlpha=1}}
     else if(n==='ombre'){const x=X(v.c[0]+v.c[2]/2),y=Y(v.c[1]+v.c[3]/2),r=v.c[2]*cam[2]/2;if(r<=0||v.t[0]<=0)return;g.save();g.translate(x,y);g.scale(1,v.c[3]/v.c[2]);const d=g.createRadialGradient(0,0,r*v.t[3],0,0,r);d.addColorStop(0,'rgba(0,0,0,'+v.t[0]+')');d.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=d;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.restore()}
@@ -180,19 +180,19 @@ const T_={ // selon le nombre d'accompagnements posés à côté du plat
     {plat:[.86,0,-.03],alloco:[.66,.62,.04,1],chikwangue:[.62,-.34,.44,1],bobolo:[.68,-.61,-.12]}],
   thiep:[{plat:[1.02,0,0]},
     {plat:[.94,.05,-.03],riz:[.64,-.44,.28],alloco:[.66,-.61,.15],chikwangue:[.68,-.40,.38,1],bobolo:[.74,-.56,.24]},
-    {plat:[.90,.05,-.02],arc:[.56,168,106]},{plat:[.87,.05,-.03],arc:[.50,196,94]},{plat:[.84,.05,-.04],arc:[.45,206,82]}],
+    {plat:[.90,.05,-.02],arc:[.56,168,106,.80]},{plat:[.87,.05,-.03],arc:[.50,196,94,.82]},{plat:[.84,.05,-.04],arc:[.45,206,82,.92]}],
   poulet:[{plat:[1.10,0,0]},
     {plat:[.99,-.37,.02],riz:[1.06,.40,-.06],alloco:[1.05,.52,.01,1],chikwangue:[1,.42,.11],bobolo:[1.12,.47,-.01]},
-    {plat:[.93,-.40,.02],riz:[.80,.34,-.28],bobolo:[.80,.36,-.30],alloco:[.72,.57,.25,1],chikwangue:[.76,.42,.34],'riz+bobolo':{bobolo:[.80,.55,.25]},'alloco+chikwangue':{alloco:[.70,.56,-.20,1],chikwangue:[.74,.38,.42]}},
-    {plat:[.86,-.45,.02],riz:[.66,.16,-.34],bobolo:[.64,.60,-.20],alloco:[.60,.62,.18,1],chikwangue:[.62,.32,.43],'riz+bobolo+alloco':{alloco:[.62,.46,.34,1]},'riz+alloco+chikwangue':{riz:[.70,.28,-.32],alloco:[.58,.68,-.02,1]},'bobolo+alloco+chikwangue':{bobolo:[.68,.24,-.32],alloco:[.60,.66,-.04,1]}},
-    {plat:[.82,-.49,.02],riz:[.60,.10,-.36],bobolo:[.56,.50,-.26],alloco:[.52,.70,.14,1],chikwangue:[.58,.30,.45]}],
+    {plat:[.97,-.39,.02],'riz+bobolo':{riz:[.92,.40,-.23],bobolo:[.98,.50,.29]},'riz+alloco':{riz:[.92,.42,-.23],alloco:[.86,.45,.26,1]},'riz+chikwangue':{riz:[.94,.42,-.24],chikwangue:[.86,.37,.35]},'bobolo+alloco':{bobolo:[1.02,.42,-.27],alloco:[.88,.46,.24,1]},'bobolo+chikwangue':{bobolo:[1.04,.44,-.25],chikwangue:[.86,.37,.35]},'alloco+chikwangue':{alloco:[.84,.48,-.15,1],chikwangue:[.84,.36,.37]}},
+    {plat:[.90,-.44,.02],'riz+bobolo+alloco':{riz:[.80,.20,-.30],bobolo:[.76,.63,-.17],alloco:[.76,.40,.31,1]},'riz+bobolo+chikwangue':{riz:[.82,.21,-.29],bobolo:[.82,.63,-.13],chikwangue:[.80,.33,.37]},'riz+alloco+chikwangue':{riz:[.82,.22,-.29],alloco:[.68,.63,-.05,1],chikwangue:[.78,.29,.39]},'bobolo+alloco+chikwangue':{bobolo:[.88,.23,-.29],alloco:[.68,.63,-.05,1],chikwangue:[.78,.29,.39]}},
+    {plat:[.87,-.47,.02],riz:[.74,.11,-.33],bobolo:[.68,.53,-.26],alloco:[.62,.68,.07,1],chikwangue:[.76,.25,.39]}],
   pastels:[{plat:[1.10,0,0]},
-    {plat:[.95,-.10,-.05],riz:[.60,.60,.20],alloco:[.60,.68,.17,1],chikwangue:[.62,.50,.40],bobolo:[.66,.66,.17]},
-    {plat:[.90,-.12,-.07],arc:[.52,2,62]},{plat:[.86,-.10,-.08],arc:[.47,-4,84]},{plat:[.83,-.06,-.09],arc:[.43,-6,112]}]};
+    {plat:[.97,-.22,-.03],riz:[.84,.56,.10],alloco:[.80,.62,.09,1],chikwangue:[.84,.50,.33],bobolo:[.88,.59,.08]},
+    {plat:[.93,-.25,-.04],arc:[.68,-2,60,.80]},{plat:[.89,-.25,-.06],arc:[.57,-9,80,.84]},{plat:[.86,-.24,-.09],arc:[.50,-12,104,.90]}]};
 const GENRE=c=>c==='mafe-riz'||c==='saka-riz'?'sauceRiz':c==='mafe'||c==='saka'?'sauce':c.startsWith('thiep')?'thiep':c;
 function composer(plat,cotes){ // plat : clé du mets ; cotes : accompagnements choisis. Renvoie la liste à servir, du fond vers l'avant.
   const mijote=plat==='mafe'||plat==='saka',riz=mijote&&cotes.includes('riz'),cle=riz?plat+'-riz':plat,ids=ORDRE.filter(i=>cotes.includes(i)&&!(riz&&i==='riz')),n=ids.length,t=T_[GENRE(cle)],p=t[Math.min(n,t.length-1)],exc=p[ids.join('+')]||{};
-  const l=ids.map((id,i)=>{let q;if(p.arc){const [k,a,b]=p.arc,u=(n===1?(a+b)/2:a+(b-a)*i/(n-1))*PI/180,x=.665*Math.cos(u),y=.50*Math.sin(u)+.015;q=[k*(id==='riz'?.98:id==='bobolo'?1.08:1),x,y,id==='alloco'?x>0:id==='chikwangue'?x<-.05:0]}else q=exc[id]||p[id]||[.5,0,0];return {id,cle:id,k:q[0],x:q[1],y:q[2],miroir:!!q[3]}});
+  const l=ids.map((id,i)=>{let q;if(p.arc){const [k,a,b,m=1]=p.arc,u=(n===1?(a+b)/2:a+(b-a)*i/(n-1))*PI/180,x=.665*Math.cos(u),y=.50*Math.sin(u)*(id==='alloco'?m:1)+.015;q=[k*(id==='riz'?.98:id==='bobolo'?1.08:1),x,y,id==='alloco'?x>0:id==='chikwangue'?x<-.05:0]}else q=exc[id]||p[id]||[.5,0,0];return {id,cle:id,k:q[0],x:q[1],y:q[2],miroir:!!q[3]}});
   const P={id:'plat',cle,k:p.plat[0],x:p.plat[1],y:p.plat[2]};l.sort((a,b)=>a.y-b.y);
   return plat==='poulet'?[...l.filter(q=>q.id==='riz'),P,...l.filter(q=>q.id!=='riz')]:[P,...l];
 }
@@ -263,7 +263,7 @@ function ouvrir(toile,{base,suffixe='',donnees:D=Cuisine.DONNEES,simple=false,mo
   function fixe(t){ // assiette et tout ce qui est posé
     m.bomber([0,0,1,0]);if(plateau>0)m.employer('assiette',{lum:m.pret('assiette-noire-lum'),grain:m.pret('assiette-noire-grain'),c:D.assiette.c,tour,op:plateau});
     for(const g of mets){if(g.t0===null||g.op<=0)continue;const u=t-g.t0,f=g.net?1:g.passage?0:doux((u-g.duree)/.36);
-      if(g.d.dessus&&f>0)for(const c of g.d.complet)bomber(g,!!c.tas),m.employer('silhouette',{tex:m.pret(c.img),c:poseM(g,c.c),h:.03,tour,op:.62*f*g.op,dec:[-.030*(g.miroir?-1:1),-.045]});
+      if(g.d.dessus&&f>0)for(const c of g.d.complet)bomber(g,!!c.tas),m.employer('silhouette',{tex:m.pret(c.img),c:poseM(g,c.c),uv:miroir(g,[0,0,1,1]),mir:g.miroir?-1:1,h:.03,tour,op:.60*f*g.op,dec:[.016,.004]});
       m.bomber([0,0,1,0]);if(f<1)for(const E of g.d.etapes){if(E.type==='grains')rizDessous(g,E,u-E.t,g.op);else if(E.type==='pieces')morceauxDessous(g,E,u-E.t,g.op);else nappeDessous(g,E,u-E.t,g.op)}
       const photo=g.d.complet.filter(c=>!c.tas).pop();if(f>0)for(const c of g.d.complet){if(f<1&&!c.tas&&c!==photo)continue; // sauce seule : utile quand tout est posé, elle voilerait les morceaux pendant le fondu
         if(c.tas){piedDe(g,f*g.op);if(f<1)for(const E of g.d.etapes)if(E.type==='grains')rizDessous(g,E,u-E.t,g.op,true)} // pendant le fondu, la sauce ne passe jamais devant le riz

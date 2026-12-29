@@ -5,7 +5,7 @@
 (() => {
 'use strict';
 if(typeof menu==='undefined'||!window.HTMLDialogElement)return;
-const BASE=new URL('.',document.currentScript.src).href, IMG=BASE+'img/', VERSION='?v=20261229';
+const BASE=new URL('.',document.currentScript.src).href, IMG=BASE+'img/', VERSION='?v=20261229b';
 const un=(s,r=document)=>r.querySelector(s), tous=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const borne=(v,a,b)=>Math.max(a,Math.min(b,v)), mel=(a,b,t)=>a+(b-a)*t;
 
