@@ -359,7 +359,7 @@ function avis(t,choix){ // message bref : annuler une remise à zéro, ou préci
 function puces(cle,id){return PRECISIONS[cle].map((c,k)=>{const b=document.createElement('button');b.type='button';b.dataset.a='precision';b.dataset.k=k;b.dataset.pour=id;b.textContent=c[L()];b.setAttribute('aria-pressed',String(etat.precisions[id==='plat'?platActif().id:id]===k));return b})}
 function proposer(id){ // sur téléphone, le choix « Coca-Cola ou Fanta », « poulet ou viande » est proposé sur place
   const a=id==='plat'?platActif():ARTICLES.get(id);if(cote()||!PRECISIONS[a.cle]||etat.precisions[a.id]!==undefined||!D.open||modeCadre!=='composer')return;
-  avis(a.noms[L()]+(L()?':':' :'),puces(a.cle,id));
+  avis(a.noms[L()].split(' · ')[0]+(L()?':':' :'),puces(a.cle,id));
 }
 function annuler(){
   if(!memoire)return;Object.assign(etat,{qte:memoire.qte,lignes:new Map(memoire.lignes),precisions:memoire.precisions,persil:memoire.persil});memoire=null;E.avis.hidden=true;

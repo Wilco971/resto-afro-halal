@@ -217,8 +217,8 @@ function ouvrir(toile,{base,suffixe='',donnees:D=Cuisine.DONNEES,simple=false,mo
     return {x:R.c[0]+(R.src[0]*R.asp[0]+Math.cos(a)*r)/R.asp[0]*R.c[2],y:R.c[1]+(R.src[1]*R.asp[1]+Math.sin(a)*r)/R.asp[1]*R.c[3],f,ch:.30+.06*h(),h:1.25+.25*h(),dx:(h()+h()+h()-1.5)*.17,l:2+.8*h(),r:h()*PI,v:(h()-.5)*9}});semis.set(R,l)}return l}
   function piedDe(g,op){const T=tasDe(g),[x,y]=tour?plan(T[0],T[1]+T[4],.06,tour):[T[0],T[1]+T[4]],r=T[3]*1.30;m.bomber([0,0,1,0]);m.employer('ombre',{c:[x-r+.05*g.k,y-r*.74+.035*g.k,2*r,r*1.48],h:0,tour:0,t:[.50*op,0,0,.52]})} // ombre de contact, au pied du tas quel que soit l'angle
   const eclat=g=>g.d.tas&&gl?m.pret('riz-lum'):null;
-  const rizDessous=(g,R,t,op)=>{const av=borne((t-.20)/R.duree);if(t<=0)return;const bombe=bomber(g,!!R.tas);const k=1+.035*Math.sin(borne((t-R.duree-.1)/.34)*PI),s=sortie(av,2),c=R.c,[x,y]=[g.X+(c[0]+c[2]*.52)*g.k,g.Y+(c[1]+c[3]*.60)*g.k],l=c[2]*1.2*g.k;
-    if(!g.passage)m.employer('ombre',{c:[x-l*.5*s+.05,y-l*.32*s+.05,l*s,l*.64*s],h:.03,tour,t:[.62*av*op,0,0,.30]});
+  const rizDessous=(g,R,t,op,nu=false)=>{const av=borne((t-.20)/R.duree);if(t<=0)return;const bombe=bomber(g,!!R.tas);const k=1+.035*Math.sin(borne((t-R.duree-.1)/.34)*PI),s=sortie(av,2),c=R.c,[x,y]=[g.X+(c[0]+c[2]*.52)*g.k,g.Y+(c[1]+c[3]*.60)*g.k],l=c[2]*1.2*g.k;
+    if(!g.passage&&!nu)m.employer('ombre',{c:[x-l*.5*s+.05,y-l*.32*s+.05,l*s,l*.64*s],h:.03,tour,t:[.62*av*op,0,0,.30]});
     if(av>0)m.employer('calque',{tex:m.pret(R.img),rayons:m.rayons(R),c:pose(g,[c[0]-c[2]*(k-1)/2,c[1]-c[3]*(1/k-1),c[2]*k,c[3]/k]),h:.08,tour,src:R.src,asp:R.asp,lm:R.lm,av,op,gr:R.gr,eclat:bombe?eclat(g):null});m.bomber([0,0,1,0])};
   const rizVol=(g,R,t,op)=>{if(t<0||t>R.duree+.7)return;const o=[],[cx]=tourne(g.X+(R.c[0]+R.c[2]*R.src[0])*g.k,g.Y+(R.c[1]+R.c[3]*.3)*g.k,.1,g,!!R.tas);
     for(const q of grainsDe(R)){const fin=.20+R.duree*q.f,u=(t-fin+q.ch)/q.ch;if(u<=0||u>=1)continue;const e=Math.pow(u,1.75),[tx,ty]=tourne(g.X+q.x*g.k,g.Y+q.y*g.k,.1,g,!!R.tas);o.push(mel(cx+(tx-cx)*.42+q.dx,tx,e),ty-q.h*(1-e),q.l*(1+.35*u),q.r+q.v*u*q.ch,Math.min(1,u*7)*op)}
@@ -265,7 +265,9 @@ function ouvrir(toile,{base,suffixe='',donnees:D=Cuisine.DONNEES,simple=false,mo
     for(const g of mets){if(g.t0===null||g.op<=0)continue;const u=t-g.t0,f=g.net?1:g.passage?0:doux((u-g.duree)/.36);
       if(g.d.dessus&&f>0)for(const c of g.d.complet)bomber(g,!!c.tas),m.employer('silhouette',{tex:m.pret(c.img),c:poseM(g,c.c),h:.03,tour,op:.62*f*g.op,dec:[-.030*(g.miroir?-1:1),-.045]});
       m.bomber([0,0,1,0]);if(f<1)for(const E of g.d.etapes){if(E.type==='grains')rizDessous(g,E,u-E.t,g.op);else if(E.type==='pieces')morceauxDessous(g,E,u-E.t,g.op);else nappeDessous(g,E,u-E.t,g.op)}
-      if(f>0)for(const c of g.d.complet){if(c.tas)piedDe(g,f*g.op);const b=bomber(g,!!c.tas);m.employer('calque',{tex:m.pret(c.img),c:poseM(g,c.c),uv:miroir(g,[0,0,1,1]),h:.08,tour,av:1,op:f*g.op,eclat:b?eclat(g):null})}m.bomber([0,0,1,0]);
+      const photo=g.d.complet.filter(c=>!c.tas).pop();if(f>0)for(const c of g.d.complet){if(f<1&&!c.tas&&c!==photo)continue; // sauce seule : utile quand tout est posé, elle voilerait les morceaux pendant le fondu
+        if(c.tas){piedDe(g,f*g.op);if(f<1)for(const E of g.d.etapes)if(E.type==='grains')rizDessous(g,E,u-E.t,g.op,true)} // pendant le fondu, la sauce ne passe jamais devant le riz
+        const b=bomber(g,!!c.tas);m.employer('calque',{tex:m.pret(c.img),c:poseM(g,c.c),uv:miroir(g,[0,0,1,1]),h:.08,tour,av:1,op:f*g.op,eclat:b?eclat(g):null})}m.bomber([0,0,1,0]);
       feuillage(g,g.net&&!(tPersil>g.t0)?99:u,false,g.op)}
   }
   function envol(t){for(const g of mets){if(g.t0===null||g.op<=0)continue;const u=t-g.t0;m.bomber([0,0,1,0]);
