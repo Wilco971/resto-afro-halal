@@ -24,7 +24,8 @@ q('#dish-play').onclick=()=>{paused=!paused;switchText();playState()};
 function setMode(next){mode=next;vid.hidden=mode!=='film';photo.hidden=mode!=='photo';q('#dish-play').hidden=mode!=='film';(tour?[tour]:[q('#dish-left'),q('#dish-right')]).forEach(e=>e.hidden=mode!=='model');q('#model-fallback').hidden=true;if(mode==='model')montrer3d();else atelier?.afficher(false);switchText();playState()}
 q('#dish-view').onclick=()=>setMode(mode==='model'?'film':'model');
 q('#dish-photo-btn').onclick=()=>setMode(mode==='photo'?'film':'photo');
-q('#dish-left').onclick=()=>atelier?.tourner(-.5236);q('#dish-right').onclick=()=>atelier?.tourner(.5236);if(tour)q('#dish-reset').onclick=()=>atelier?.recentrer();
+{const s=tour?-1:1;q('#dish-left').onclick=()=>atelier?.tourner(-.5236*s);q('#dish-right').onclick=()=>atelier?.tourner(.5236*s)} // l'assiette tourne dans le sens dessiné par la flèche
+if(tour)q('#dish-reset').onclick=()=>atelier?.recentrer();
 /* Atelier 3D : chaque plat en volume dans l'assiette noire au liseré doré (module atelier3d/atelier.js, illustration, pas un relevé du vrai plat).
    Le module et le plat ne sont chargés qu'à l'ouverture. La photo reste affichée en attendant, et une assiette dessinée en 2D prend le relais sans carte graphique. */
 const V3D='?v=20261229c',calme=matchMedia('(prefers-reduced-motion: reduce)');
